@@ -1,17 +1,20 @@
 Heuristic learning in chemistry with AI agents
 ===============================================
 
-![Heuristic learning illustrated by the sign of a C–H force in benzene](docs/cover.svg)
+![Predicting the direction of a C–H force in benzene and choosing a base for Suzuki–Miyaura coupling](docs/cover.svg)
 
 An AI agent proposes a Python rule, receives its prediction error and revises the rule. For each of nine chemical problems, [programs](programs) contains the common starting rule and four selected programs each for HL and augmented HL. The selected programs run on a CPU.
 
-The benzene example needs only NumPy.
+Both examples run with NumPy alone.
 
 ~~~sh
 python force.py
+python predict.py
 ~~~
 
-For hydrogen 8 in [frame 62](examples/benzene_62.xyz) of MD17 benzene, [force.py](force.py) gives a force sign of −1 from the C–H inclination alone. Adding one third of the difference between neighbouring twists gives +1, in agreement with the reference force projected onto the local ring normal.
+**Benzene.** For hydrogen 8 in [frame 62](examples/benzene_62.xyz) of MD17 benzene, [force.py](force.py) gives a force sign of −1 from the C–H inclination alone. Adding one third of the difference between neighbouring twists gives +1, in agreement with the reference force projected onto the local ring normal.
+
+**Suzuki–Miyaura coupling.** For aryl triflate 1c and boronic ester 2b, [predict.py](predict.py) ranks four bases by predicted product UV peak area. Iteration 2 favours Et₃N and iteration 4 favours CsF. The measured areas were 73.27% and 95.00%, respectively. Run `python predict.py CsF` for the two predictions for CsF.
 
 Installation
 ------------
@@ -47,7 +50,7 @@ python evaluate.py barrier --run 1
 
 The first command returns `Development MAE 10.52615220`. The second fits the first selected augmented HL program and returns `barrier augmented 1 MAE 1.72028204` in about seven seconds. Both errors are in kcal/mol.
 
-Run `python test_examples.py` to check the energy, force signs, forces, orientation and scoring examples.
+Run `python test_examples.py` to check the benzene, coupling and scoring examples.
 
 Chemical rules
 --------------
@@ -63,6 +66,6 @@ Chemical rules
 
 Run `python analysis/chemistry.py barrier` to compare changes in the leaving group and incoming anion in matched test reactions. See [Evaluation](evaluation.md) for the other examples.
 
-[Task goals](goals.md) describe how to propose and select a rule. Open [index.html](index.html) locally to explore how inclination and twist change the predicted force direction.
+[Task goals](goals.md) describe how to propose and select a rule. Open [index.html](index.html) locally to explore the force predictions and compare bases for the coupling reaction.
 
 [MIT](LICENSE) applies to the original code. The respective sources specify the terms for external datasets and software.
