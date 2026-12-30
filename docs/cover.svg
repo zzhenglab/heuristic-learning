@@ -1,0 +1,102 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="306" viewBox="0 0 1120 306" role="img" aria-labelledby="title desc">
+<title id="title">Heuristic learning in chemistry with AI agents</title>
+<desc id="desc">AI agents revise rules using prediction errors. At atom 8 in MD17 benzene frame 62, adding one third of the twist difference changes the sign of the predicted force from negative to positive, matching the reference.</desc>
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="1" y2="0.25"><stop stop-color="#eaf3fb"/><stop offset=".52" stop-color="#ffffff"/><stop offset="1" stop-color="#f0f5fa"/></linearGradient>
+<linearGradient id="bond" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#3a5069"/><stop offset=".34" stop-color="#899db0"/><stop offset=".65" stop-color="#415971"/><stop offset="1" stop-color="#1c2d42"/></linearGradient>
+<linearGradient id="ch" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#8196ae"/><stop offset=".34" stop-color="#e2ecf7"/><stop offset=".62" stop-color="#aab9ca"/><stop offset="1" stop-color="#6b8298"/></linearGradient>
+<radialGradient id="carbon" cx="32%" cy="24%" r="82%">
+<stop offset="0%" stop-color="#e7f2fa"/>
+<stop offset="17%" stop-color="#94a7bb"/>
+<stop offset="41%" stop-color="#526881"/>
+<stop offset="77%" stop-color="#24354a"/>
+<stop offset="100%" stop-color="#101a2b"/>
+</radialGradient>
+<radialGradient id="hydrogen" cx="32%" cy="24%" r="82%">
+<stop offset="0%" stop-color="#ffffff"/>
+<stop offset="30%" stop-color="#f6fbff"/>
+<stop offset="67%" stop-color="#c5d5e3"/>
+<stop offset="100%" stop-color="#879eb4"/>
+</radialGradient>
+<radialGradient id="atom" cx="32%" cy="24%" r="82%">
+<stop offset="0%" stop-color="#ffffff"/>
+<stop offset="22%" stop-color="#d8edff"/>
+<stop offset="70%" stop-color="#9bcde9"/>
+<stop offset="100%" stop-color="#2675aa"/>
+</radialGradient>
+</defs>
+<rect x="0" y="0" width="1120" height="306" rx="0" fill="url(#bg)" stroke="none" stroke-width="0"/>
+<g id="method">
+<text x="30" y="69" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="54" font-weight="550" fill="#172433" letter-spacing="-2.5">Heuristic</text>
+<text x="30" y="125" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="60" font-weight="700" fill="#005C9C" letter-spacing="-2.7">learning</text>
+<path d="M32 149H292" fill="none" stroke="#b5cbdf" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" />
+<text x="32" y="182" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" fill="#172433" >AI agents refine chemical</text>
+<text x="32" y="209" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" fill="#172433" >rules using prediction errors.</text>
+<text x="32" y="261" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="600" fill="#005C9C" >Propose</text>
+<text x="147" y="261" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="600" fill="#005C9C" >Test</text>
+<text x="226" y="261" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="600" fill="#005C9C" >Revise</text>
+<path d="M115 255h21m-6 -5 6 5 -6 5" fill="none" stroke="#005C9C" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M191 255h21m-6 -5 6 5 -6 5" fill="none" stroke="#005C9C" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M256 271v5q0 8 -8 8H77q-8 0 -8 -8v-6m-4 5 4 -5 4 5" fill="none" stroke="#6d98b9" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round" />
+</g>
+<g id="molecule">
+<text x="475" y="49" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="600" fill="#172433" >C–H force in benzene</text>
+<path d="M492.40 108.15L537.50 146.62L509.00 191.14L435.86 198.70L390.33 165.37L418.91 120.02Z" fill="#d2e8f7" stroke="none" stroke-width="0" stroke-linejoin="round" stroke-linecap="round" opacity=".6"/>
+<g transform="translate(492.40 108.15) rotate(-54.74)"><rect x="0" y="-3.0" width="40.42" height="6" fill="url(#ch)"/></g>
+<g transform="translate(492.40 108.15) rotate(40.47)"><rect x="0" y="-5.0" width="59.27" height="10" fill="url(#bond)"/></g>
+<g transform="translate(537.50 146.62) rotate(-4.80)"><rect x="0" y="-3.5" width="57.99" height="7" fill="url(#ch)"/></g>
+<g transform="translate(537.50 146.62) rotate(122.62)"><rect x="0" y="-5.0" width="52.86" height="10" fill="url(#bond)"/></g>
+<g transform="translate(509.00 191.14) rotate(31.56)"><rect x="0" y="-3.0" width="39.51" height="6" fill="url(#ch)"/></g>
+<g transform="translate(509.00 191.14) rotate(174.10)"><rect x="0" y="-5.0" width="73.54" height="10" fill="url(#bond)"/></g>
+<g transform="translate(435.86 198.70) rotate(134.57)"><rect x="0" y="-3.0" width="35.35" height="6" fill="url(#ch)"/></g>
+<g transform="translate(435.86 198.70) rotate(-143.79)"><rect x="0" y="-5.0" width="56.42" height="10" fill="url(#bond)"/></g>
+<g transform="translate(390.33 165.37) rotate(178.43)"><rect x="0" y="-3.0" width="56.60" height="6" fill="url(#ch)"/></g>
+<g transform="translate(390.33 165.37) rotate(-57.78)"><rect x="0" y="-5.0" width="53.60" height="10" fill="url(#bond)"/></g>
+<g transform="translate(418.91 120.02) rotate(-141.81)"><rect x="0" y="-3.0" width="49.50" height="6" fill="url(#ch)"/></g>
+<g transform="translate(418.91 120.02) rotate(-9.18)"><rect x="0" y="-5.0" width="74.45" height="10" fill="url(#bond)"/></g>
+<circle cx="492.40" cy="108.15" r="14.3" fill="url(#carbon)" stroke="#25394e" stroke-width="0.6"/>
+<circle cx="515.74" cy="75.15" r="9.4" fill="url(#hydrogen)" stroke="#829bb1" stroke-width="0.9"/>
+<circle cx="418.91" cy="120.02" r="14.3" fill="url(#carbon)" stroke="#25394e" stroke-width="0.6"/>
+<circle cx="380.00" cy="89.41" r="9.4" fill="url(#hydrogen)" stroke="#829bb1" stroke-width="0.9"/>
+<circle cx="537.50" cy="146.62" r="14.3" fill="url(#carbon)" stroke="#25394e" stroke-width="0.6"/>
+<circle cx="390.33" cy="165.37" r="14.3" fill="url(#carbon)" stroke="#25394e" stroke-width="0.6"/>
+<circle cx="333.75" cy="166.92" r="9.4" fill="url(#hydrogen)" stroke="#829bb1" stroke-width="0.9"/>
+<circle cx="509.00" cy="191.14" r="14.3" fill="url(#carbon)" stroke="#25394e" stroke-width="0.6"/>
+<circle cx="542.66" cy="211.82" r="9.4" fill="url(#hydrogen)" stroke="#829bb1" stroke-width="0.9"/>
+<circle cx="435.86" cy="198.70" r="14.3" fill="url(#carbon)" stroke="#25394e" stroke-width="0.6"/>
+<circle cx="411.05" cy="223.89" r="9.4" fill="url(#hydrogen)" stroke="#829bb1" stroke-width="0.9"/>
+<circle cx="595.28" cy="141.77" r="16.5" fill="#eaf5fd" stroke="#82b4d6" stroke-width="1"/>
+<circle cx="595.28" cy="141.77" r="10.5" fill="url(#atom)" stroke="#005C9C" stroke-width="1.4"/>
+<path d="M595.28 122.77V83.77" fill="none" stroke="#005C9C" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M588.78 86.77L595.28 76.77L601.78 86.77Z" fill="#005C9C" stroke="#005C9C" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" />
+<text x="610.279" y="90.7718" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="700" fill="#005C9C" >+</text>
+<path d="M595.28 160.77V199.77" fill="none" stroke="#BA413D" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M588.78 196.77L595.28 206.77L601.78 196.77Z" fill="#BA413D" stroke="#BA413D" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" />
+<text x="610.279" y="208.772" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="700" fill="#BA413D" >−</text>
+<text x="475" y="275" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="17.5" font-weight="400" fill="#45596D" >MD17  ·  Frame 62  ·  Atom 8</text>
+</g>
+<g id="code">
+<rect x="663" y="24" width="433" height="262" rx="12" fill="#264d71" stroke="none" stroke-width="0" opacity=".065"/>
+<rect x="658" y="20" width="433" height="262" rx="11" fill="white" stroke="#b6cadc" stroke-width="1.2"/>
+<path d="M669 21H1080Q1090 21 1090 31V67H659V31Q659 21 669 21Z" fill="#ebf1f6" stroke="none" stroke-width="0" stroke-linejoin="round" stroke-linecap="round" />
+<circle cx="679.00" cy="44.00" r="4.1" fill="#BA413D" stroke="none" stroke-width="0"/>
+<circle cx="694.00" cy="44.00" r="4.1" fill="#a0abb7" stroke="none" stroke-width="0"/>
+<circle cx="709.00" cy="44.00" r="4.1" fill="#005C9C" stroke="none" stroke-width="0"/>
+<text x="729" y="50" text-anchor="start" font-family="'Cascadia Mono',Consolas,'Liberation Mono',monospace" font-size="19" font-weight="600" fill="#172433" >force.py</text>
+<text x="1068" y="50" text-anchor="end" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="500" fill="#45596D" >Force sign</text>
+<path d="M659 67H1090" fill="none" stroke="#d3dfe9" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" />
+<text x="680" y="98" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="400" fill="#45596D" >C–H inclination alone</text>
+<rect x="674" y="107" width="400" height="34" rx="3" fill="#fff4f3" stroke="none" stroke-width="0"/>
+<rect x="674" y="107" width="3" height="34" rx="1" fill="#BA413D" stroke="none" stroke-width="0"/>
+<text x="687" y="131" text-anchor="start" font-family="'Cascadia Mono',Consolas,'Liberation Mono',monospace" font-size="18" font-weight="400" fill="#172433" ><tspan fill="#BA413D" font-weight="600">local</tspan> = sign(-h)</text>
+<text x="1063" y="131" text-anchor="end" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" fill="#BA413D" >−1</text>
+<text x="680" y="174" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="400" fill="#45596D" >Include neighbouring twists</text>
+<rect x="674" y="183" width="400" height="34" rx="3" fill="#eef6fd" stroke="none" stroke-width="0"/>
+<rect x="674" y="183" width="3" height="34" rx="1" fill="#005C9C" stroke="none" stroke-width="0"/>
+<text x="687" y="207" text-anchor="start" font-family="'Cascadia Mono',Consolas,'Liberation Mono',monospace" font-size="18" font-weight="400" fill="#172433" ><tspan fill="#005C9C" font-weight="600">corrected</tspan> = sign(-(h + D/3))</text>
+<text x="1063" y="207" text-anchor="end" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" fill="#005C9C" >+1</text>
+<path d="M679 232H1070" fill="none" stroke="#d6e1eb" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" />
+<text x="680" y="263" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="600" fill="#172433" >Reference force sign</text>
+<text x="1063" y="264" text-anchor="end" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" fill="#005C9C" >+1</text>
+</g>
+</svg>
