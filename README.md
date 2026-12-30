@@ -69,3 +69,8 @@ Run `python analysis/chemistry.py barrier` to compare changes in the leaving gro
 [Task goals](goals.md) describe how to propose and select a rule. Open [index.html](index.html) locally to explore the force predictions and compare bases for the coupling reaction.
 
 [MIT](LICENSE) applies to the original code. The respective sources specify the terms for external datasets and software.
+
+Acknowledgements
+----------------
+
+[Jiayi Weng](https://github.com/Trinkle23897)’s formulation of heuristic learning in [*Learning Beyond Gradients*](https://trinkle23897.github.io/learning-beyond-gradients/) provides the theoretical foundation for this work. Weng’s follow-up, [*Beating Neural Nets with Code*](https://trinkle23897.github.io/beating-neural-nets/), and the [accompanying code on GitHub](https://github.com/Trinkle23897/beating-neural-nets) inspired us to use prediction errors to guide an AI agent as it revises chemical rules.
