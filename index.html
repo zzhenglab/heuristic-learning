@@ -1,0 +1,2643 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Heuristic learning in chemistry with AI agents</title>
+<style>
+:root{--ink:rgb(24,31,42);--dim:rgb(78,91,107);--blue:rgb(0,92,156);--red:rgb(186,65,61);--rule:rgb(211,220,227);--wash:rgb(245,248,250)}
+*{box-sizing:border-box}
+body{font:16px/1.55 "Segoe UI",Arial,sans-serif;color:var(--ink);margin:0;background:white}
+main,header,footer{width:min(940px,90%);margin:auto}
+header,footer,nav,.brand,.heading,.pair,.tabrow,.panel{display:flex;align-items:center}
+header,footer,.heading,.pair,.tabrow{justify-content:space-between}
+header,footer{padding:19px 0;border-bottom:1px solid var(--rule)}
+.brand{font-weight:650;gap:10px;letter-spacing:-.2px}
+a{color:var(--blue);text-decoration:none}
+a:hover{text-decoration:underline}
+nav{gap:25px;font-size:14px}
+h1,h2{text-wrap:balance;font-family:Georgia,"Times New Roman",serif;letter-spacing:-.026em;line-height:1.12;font-weight:500}
+h1{max-width:770px;font-size:clamp(38px,5.2vw,62px);margin:42px 0 17px}
+h2{font-size:30px;margin:0}
+.intro{color:var(--dim);max-width:720px;font-size:18px;line-height:1.5;margin:0 0 32px}
+section{border-top:1px solid var(--rule);padding:25px 0}
+.heading{gap:20px}
+.kicker,button,.meta,footer{font:500 14px/1.5 "Segoe UI",Arial,sans-serif}
+.kicker{color:var(--dim);margin:7px 0 0}
+.panel{gap:7%;padding-top:14px}
+.graph{width:49%;margin:0}
+.graph svg{width:100%;display:block}
+.controls{flex:1}
+.pair{font-size:15px;gap:12px}
+.pair output{color:var(--blue);font-family:Consolas,monospace;font-size:15px}
+input[type=range]{width:100%;display:block;margin:13px 0 20px;accent-color:var(--blue);cursor:pointer}
+input[type=range]:first-of-type{accent-color:var(--red)}
+.scores{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--rule);padding-top:13px}
+.scores div+div{border-left:1px solid var(--rule);padding-left:20px}
+.scores span{color:var(--dim);font-size:13px;display:block}
+.scores strong{font-size:20px;color:var(--blue);font-weight:600}
+.scores div:first-child strong,output[id=hv]{color:var(--red)}
+button{cursor:pointer;border:0;background:none;padding:6px 0;color:var(--blue)}
+button:hover{text-decoration:underline}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--blue);outline-offset:4px}
+.tabs{display:flex;gap:20px}
+.tabs button{border-bottom:2px solid transparent;color:var(--dim);padding:9px 0}
+.tabs [aria-pressed=true]{color:var(--blue);border-color:var(--blue);font-weight:650}
+.tabrow{margin-top:13px}
+pre{padding:18px 20px;background:var(--wash);font:15px/1.7 Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;margin:0 0 12px}
+.meta,footer{color:var(--dim)}
+.meta{margin:0 0 8px}
+footer{border-bottom:none;border-top:1px solid var(--rule);padding-bottom:35px}
+dialog{border:1px solid var(--rule);padding:0;width:min(840px,94vw);max-height:88vh;color:var(--ink);font-size:15px;overscroll-behavior:contain}
+dialog::backdrop{background:rgba(24,31,42,.4)}
+dialog .bar{display:flex;position:sticky;top:0;background:white;padding:9px 5%;align-items:center;justify-content:space-between;border-bottom:1px solid var(--rule);z-index:1}
+dialog article{padding:14px 5% 22px;overflow-wrap:anywhere}
+dialog h1{font-size:30px;margin:9px 0 17px}
+dialog h2{font-size:24px;margin:21px 0 14px}
+dialog pre,dialog code{font:14px/1.6 Consolas,monospace;background:var(--wash)}
+dialog blockquote{padding-left:16px;margin:0;border-left:3px solid var(--red)}
+dialog table{border-collapse:collapse;font-size:14px;width:100%;text-align:left}
+dialog th,dialog td{padding:7px;border-bottom:1px solid var(--rule)}
+dialog th{background:rgb(242,242,242)}
+.excerpts{margin-top:17px}
+.excerpts button{padding:8px 0;min-height:40px}
+.excerpts [aria-selected=true]{border-bottom:2px solid var(--blue);font-weight:600}
+.excerpts [aria-selected=false]{color:var(--dim)}
+.excerpts [role=tablist]{display:flex;gap:22px;border-bottom:1px solid var(--rule);flex-wrap:wrap}
+.excerpts [role=tabpanel]:not([hidden]){display:grid;grid-template-columns:1.36fr 1fr;gap:28px;align-items:center;margin-top:18px}
+.codeframe{border:1px solid var(--rule);overflow:hidden;border-radius:5px;background:rgb(249,250,251)}
+.codeframe pre{white-space:pre;overflow-x:auto;word-break:normal;overflow-wrap:normal;margin:0;background:none;font-size:14px;line-height:1.64;padding:14px}
+.codeframe span{display:block;color:var(--dim);border-bottom:1px solid var(--rule);background:rgb(240,242,244);font:13.5px/1.6 Consolas,monospace;padding:5px 14px}
+.codeframe b{font-weight:500;color:var(--blue)}
+.codeframe i{font-style:normal;color:var(--red)}
+.excerpts p{margin:0 0 11px}
+.excerpts small{font-size:13px;display:block;color:var(--dim);margin-bottom:5px}
+.excerpts a{font-size:14px}
+dialog article.source pre{white-space:pre;overflow-x:auto;word-break:normal;overflow-wrap:normal;font-size:13px;line-height:1.6}
+dialog article.source a{display:inline-block;margin-bottom:12px}
+@media(max-width:880px){
+.excerpts [role=tabpanel]:not([hidden]){display:flex;flex-direction:column;align-items:stretch;gap:14px}
+.codeframe pre{font-size:13px;padding:10px}
+.excerpts [role=tablist]{gap:8px 16px}
+}
+dialog button{font-size:15px}
+.wide{overflow:auto}
+.wide table{min-width:545px}
+html:has(dialog[open]){overflow:hidden}
+@media(max-width:700px){
+header{flex-wrap:wrap;gap:10px;padding:13px 0}
+.wide table,.wide tbody,.wide tr,.wide td{display:block;min-width:0}
+.wide thead{display:none}
+.wide tr{padding:8px 0;border-top:1px solid var(--rule)}
+.wide td{border:0;padding:2px 0}
+.wide td:first-child{font-weight:700}
+.wide td:not(:first-child)::before{content:attr(data-label) "  ";color:var(--dim);font-size:12px;font-weight:600;display:block}
+nav{gap:18px}
+h1{margin-top:26px}
+h2{font-size:25px}
+.intro{font-size:16px;margin-bottom:24px}
+.panel{display:block}
+.graph{width:100%;max-width:450px;margin:0 auto 15px}
+.tabs{gap:13px}
+.tabs button,button{font-size:13px}
+pre{font-size:13px;padding:14px}
+footer{flex-wrap:wrap;gap:6px}
+}
+
+main>h1{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap;margin:0}
+.banner{margin:24px 0;display:block}
+.banner:hover{text-decoration:none}
+.banner>img{display:block;width:100%;height:auto}
+.banner-small{display:none}
+dialog img{display:block;max-width:100%;height:auto}
+.labelnote{font-size:14px;color:var(--dim);margin:6px 0 0}
+.tabs{flex-wrap:wrap;gap:0 18px}
+.tabrow{gap:10px}
+@media(max-width:800px){
+  .banner>img{display:none}
+  .banner{color:var(--ink);margin:18px 0}
+  .banner-small{display:flex;flex-direction:column;align-items:center;gap:12px;background:linear-gradient(115deg,rgb(235,245,252),white);padding:18px 14px 14px}
+  .banner-small strong{font:600 clamp(26px,7.6vw,38px)/1.1 Arial,sans-serif;letter-spacing:-1.2px}
+  .banner-small strong span{color:var(--blue)}
+  .banner-small p{margin:0;text-align:center;font-size:15px;line-height:1.36;max-width:27em}
+  .banner-small picture{display:block;width:100%;overflow:hidden;position:relative}
+  .banner-small img{width:100%;position:absolute;max-width:none;display:block}
+  .banner-small .ringpic{aspect-ratio:323/275;max-width:274px}
+  .ringpic img{width:346.75%;top:-6.55%;left:-97.22%}
+  .banner-small .pypic{aspect-ratio:450/282;max-width:436px}
+  .pypic img{width:248.89%;top:-4%;left:-144.44%}
+  .tabrow{align-items:flex-start}
+  .tabs{gap:0 14px}
+  .tabrow>button{padding-top:9px}
+}
+@media(max-width:420px){
+  .tabs{gap:0 11px}
+  .tabs button,.tabrow>button{font-size:12.5px}
+}
+</style>
+</head>
+<body>
+<header>
+<div class="brand">
+<svg width="32" height="34" viewBox="0 0 34 36" aria-hidden="true">
+<g fill="none" stroke="rgb(0,92,156)" stroke-width="2.1" stroke-linejoin="round">
+<path d="M16 4 29 11.5 29 26 16 33 3 26 3 11.5 Z"/>
+<path d="M7 13.8 16 8.6M25 14 25 23M7 23.5 16 28.6"/>
+</g><circle cx="16" cy="4.5" r="4" fill="rgb(186,65,61)"/>
+</svg>
+Chemistry with AI agents
+</div>
+<nav aria-label="Project files"><a href="README.md">Installation</a><a href="goals.md">Task goals</a><a href="evaluation.md">Evaluation</a></nav>
+</header>
+<main>
+<h1>Heuristic learning in chemistry with AI agents</h1>
+<a class="banner" href="force.py" aria-label="Open force.py for the benzene example">
+<img src="docs/cover.svg" width="1120" height="306" alt="Heuristic learning. The one-third correction predicts the positive C–H force sign at atom 8 in benzene frame 62.">
+<div class="banner-small" aria-hidden="true">
+<strong>Heuristic <span>learning</span></strong>
+<p>AI agents refine chemical rules using prediction errors.</p>
+<picture class="ringpic"><img src="docs/cover.svg" alt=""></picture>
+<picture class="pypic"><img src="docs/cover.svg" alt=""></picture>
+</div>
+</a>
+<section>
+<div class="heading"><h2>Direction of the aromatic <span style="white-space:nowrap">C–H</span> force</h2><button type="button" id="reset">Reset</button></div>
+<p class="kicker">Move the sliders to compare the two rules. The shaded regions mark opposite predictions. Reset restores the geometry in <a href="force.py">force.py</a>.</p>
+<div class="panel">
+<figure class="graph">
+<svg viewBox="0 0 446 276" role="img" aria-label="Regions where the one-third rule reverses the local force sign">
+<rect x="62" y="13" width="363" height="210" fill="rgb(248,250,251)"/>
+<path d="M62 13H243.5V118Z" fill="rgb(82,188,228)" fill-opacity=".25"/>
+<path d="M243.5 118V223H425Z" fill="rgb(239,121,115)" fill-opacity=".24"/>
+<g fill="none" stroke="rgb(148,162,175)" stroke-width="1">
+<path d="M62 118H425 M243.5 13V223"/>
+<path d="M62 13H425V223H62ZM62 65H67M62 171H67M425 65H420M425 171H420M153 13V18M334 13V18M153 223V218M334 223V218" stroke="rgb(32,42,54)" stroke-width="1.25"/>
+</g>
+<path d="M62 13 425 223" fill="none" stroke="rgb(0,92,156)" stroke-width="2"/>
+<g fill="rgb(78,91,107)" font-family="Arial, sans-serif" font-size="13.5" text-anchor="middle">
+<text x="62" y="243">−0.10</text><text x="243.5" y="243">0</text><text x="425" y="243">0.10</text>
+<text x="243.5" y="267" font-size="15">Inclination, h (rad)</text>
+<g text-anchor="end"><text x="54" y="18">0.30</text><text x="54" y="122">0</text><text x="54" y="227">−0.30</text></g>
+<text transform="translate(12 118) rotate(-90)" font-size="15">Twist difference, D</text>
+<text x="369" y="42" fill="rgb(0,92,156)" font-size="16" font-style="italic">D = −3h</text>
+</g>
+<path id="guide" stroke="rgb(0,92,156)" stroke-dasharray="4 4" fill="none"/>
+<circle id="point" r="6.5" stroke="white" stroke-width="2" fill="rgb(0,92,156)"/>
+</svg>
+</figure>
+<div class="controls">
+<div class="pair"><label for="h">Inclination <i>h</i> (rad)</label><output id="hv" for="h"></output></div>
+<input id="h" type="range" min="-100000" max="100000" value="722">
+<div class="pair"><label for="d">Twist difference <i>D</i></label><output id="dv" for="d"></output></div>
+<input id="d" type="range" min="-300000" max="300000" value="-179994">
+<div class="scores" aria-live="polite">
+<div><span>Local inclination</span><strong id="local"></strong><span>−sgn(h)</span></div>
+<div><span>One-third rule</span><strong id="third"></strong><span>−sgn(h + D/3)</span></div>
+</div>
+</div>
+</div>
+</section>
+<section>
+<div class="heading"><h2>Run an example</h2><a class="meta" href="requirements.txt">Python 3.8</a></div>
+<div class="tabrow">
+<div class="tabs" aria-label="Example commands" role="group">
+<button type="button" aria-pressed="true">Force sign</button>
+<button type="button" aria-pressed="false">Energy</button>
+<button type="button" aria-pressed="false">CPU time</button>
+<button type="button" aria-pressed="false">Barrier MAE</button>
+</div>
+<button type="button" id="copy">Copy</button>
+</div>
+<pre id="cmd">python force.py</pre>
+<p class="meta" id="expected" aria-live="polite">Frame 62, atom 8. The local rule gives −1 and the one-third rule gives +1.</p>
+</section>
+<section><h2>Chemical rules</h2>
+<div class="excerpts">
+<div role="tablist" aria-label="Chemical rules"><button id="rule0" type="button" role="tab" aria-selected="true" aria-controls="example0" tabindex="0">Oxynitrides</button>
+<button id="rule1" type="button" role="tab" aria-selected="false" aria-controls="example1" tabindex="-1">Excess supply</button>
+<button id="rule2" type="button" role="tab" aria-selected="false" aria-controls="example2" tabindex="-1">C–H force</button>
+<button id="rule3" type="button" role="tab" aria-selected="false" aria-controls="example3" tabindex="-1">Thiol addition</button>
+<button id="rule4" type="button" role="tab" aria-selected="false" aria-controls="example4" tabindex="-1">Coupling</button>
+<button id="rule5" type="button" role="tab" aria-selected="false" aria-controls="example5" tabindex="-1">Amination</button></div>
+<div role="tabpanel" id="example0" aria-labelledby="rule0">
+<div class="codeframe"><span>inorganic.py</span><pre><b>src['Si'], src['N'] = 'Si3N4', 'AlN'</b>
+<i>if abs(extra-a['Al']) &lt; 1e-6:</i>
+<i>    del src['Al']</i></pre></div>
+<div><small>Nitrogen balance</small><p>For HoSi₃₀Al₆O₃N₄₅, Si₃N₄ supplies 40 of the 45 nitrogen atoms. Five AlN units supply the rest, leaving one aluminium atom for another precursor.</p><a href="analysis/inorganic.py">Full program →</a></div>
+</div>
+<div role="tabpanel" id="example1" aria-labelledby="rule1" hidden>
+<div class="codeframe"><span>iteration_02.py</span><pre><b>if need &gt; 1.08 * f[x]:</b>
+<i>    balance *= max(0.06, (f[x] / need) ** 2.4)</i></pre></div>
+<div><small>Excess precursor supply</small><p>When a precursor supplies a second element in excess of the requirement by more than 8%, the program reduces the score. The multiplier has a lower bound of 0.06.</p><a href="programs/precursors/development/iteration_02.py">Full program →</a></div>
+</div>
+<div role="tabpanel" id="example2" aria-labelledby="rule2" hidden>
+<div class="codeframe"><span>geometry.py</span><pre><i>f = _asin(dot(n, u))</i>
+t = orientation*dot(np.cross(n, step(n, 1)), q)
+<b>dt = t-shift(t, -1)</b>
+<b>delta = dt/3.</b></pre></div>
+<div><small>Benzene force direction</small><p>The local inclination gives a negative force sign at atom 8 of frame 62. Adding one-third of the twist difference reverses the sign and agrees with the calculated force.</p><a href="analysis/geometry.py">Full program →</a></div>
+</div>
+<div role="tabpanel" id="example3" aria-labelledby="rule3" hidden>
+<div class="codeframe"><span>selectivity.py</span><pre>return float(
+<b>    mu[j]</b>
+    + slope * (q - qm)
+<i>    + x @ (ia[j] + f * idf[j])</i>
+    + t @ tb[j]
+)</pre></div>
+<div><small>Thiol class and selectivity</small><p>For catalyst 5, replacing imine I2 with I4 lowers the measured selectivity for two alkyl thiols and raises it for three aryl thiols. The class term changes sign with the thiol.</p><a href="analysis/selectivity.py">Full program →</a></div>
+</div>
+<div role="tabpanel" id="example4" aria-labelledby="rule4" hidden>
+<div class="codeframe"><span>iteration_04.py</span><pre><b>p = h * 3 + o</b>
+l = X[:, 2]
+<i>t = X[:, 3]</i>
+<i>s = X[:, 4]</i>
+<b>c = (p * 8 + t) * 4 + s</b></pre></div>
+<div><small>Base selection</small><p>With the substrate pair, tricyclohexylphosphine and THF fixed, the preferred base changed from Et₃N to CsF. The measured product UV peak area increased from 73.27% to 95.00%.</p><a href="programs/suzuki/development/run_1/iteration_04.py">Full program →</a></div>
+</div>
+<div role="tabpanel" id="example5" aria-labelledby="rule5" hidden>
+<div class="codeframe"><span>policy.py</span><pre><i>score[~allow] = -np.inf</i>
+<i>score[used] = -np.inf</i>
+<b>ties = np.flatnonzero(score &gt;= score.max()-1.e-10)</b>
+<b>win = ties[rng.integers(len(ties))]</b></pre></div>
+<div><small>Expected improvement</small><p>The program chooses an untested reaction with the highest expected improvement. With 2-bromopyridine and t-BuXPhos, replacing P2Et with MTBD increased the measured yield from 74.03% to 94.40%.</p><a href="analysis/policy.py">Full program →</a></div>
+</div></div></section>
+</main>
+<footer><span>Heuristic learning in chemistry</span><a href="LICENSE">MIT License</a></footer>
+<dialog aria-labelledby="title">
+<div class="bar"><strong id="title"></strong><button type="button" id="close">Close</button></div>
+<article data-file="README.md" hidden>
+<h1>Heuristic learning in chemistry with AI agents</h1>
+<p>An AI agent proposes a Python rule, receives its prediction error and revises the rule. For each of nine chemical problems, <a href="goals.md">programs</a> contains the common starting rule and four selected programs each for HL and augmented HL. The selected programs run on a CPU.</p>
+<p>The benzene example needs only NumPy.</p>
+<pre><code class="language-sh">python force.py
+</code></pre>
+<p>For hydrogen 8 in <a href="examples/benzene_62.xyz">frame 62</a> of MD17 benzene, <a href="force.py">force.py</a> gives a force sign of −1 from the C–H inclination alone. Adding one third of the difference between neighbouring twists gives +1, in agreement with the reference force projected onto the local ring normal.</p>
+<h2>Installation</h2>
+<p>Tested with CPython 3.8.10 on Windows 11 x64, AMD Ryzen 7 5800H and 16 GB RAM. Installation took about three minutes.</p>
+<pre><code class="language-powershell">py -3.8 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+</code></pre>
+<h2>Benzene energies and forces</h2>
+<pre><code class="language-sh">python xyz.py examples/benzene.xyz
+python xyz.py examples/benzene.xyz --forces
+python cpu.py examples/benzene.xyz
+</code></pre>
+<p>The first energy command returns <code>Frame 1   -146524.071772 kcal/mol</code> in about two seconds. Provide one or more benzene geometries in XYZ format with Cartesian coordinates in Å. Forces are in kcal mol⁻¹ Å⁻¹.</p>
+<p><code>cpu.py</code> reports median wall and CPU time per geometry in microseconds. It uses one numerical thread, two warm-up calls, batches of 128 geometries and seven repeats. File reading is excluded. Use <code>--forces</code> to time forces.</p>
+<h2>Activation barriers</h2>
+<pre><code class="language-sh">python evaluate.py barrier --candidate programs/barrier/initial.py
+python evaluate.py barrier --run 1
+</code></pre>
+<p>The first command returns <code>Development MAE 10.52615220</code>. The second fits the first selected augmented HL program and returns <code>barrier augmented 1 MAE 1.72028204</code> in about seven seconds. Both errors are in kcal/mol.</p>
+<p>Run <code>python test_examples.py</code> to check the energy, force signs, forces, orientation and scoring examples.</p>
+<h2>Chemical rules</h2>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>Example</th>
+<th>Program</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Supply of two elements by one precursor</td>
+<td><a href="programs/precursors/development/iteration_02.py">Score multiplier</a></td>
+</tr>
+<tr>
+<td>Nitrogen balance in oxynitrides</td>
+<td><a href="analysis/inorganic.py">Allocation to Si₃N₄ and AlN</a></td>
+</tr>
+<tr>
+<td>Aromatic C–H force</td>
+<td><a href="analysis/geometry.py">Inclination and neighbouring twists</a></td>
+</tr>
+<tr>
+<td>Thiol addition to N-acylimines</td>
+<td><a href="analysis/selectivity.py">Imine effect by thiol class</a></td>
+</tr>
+<tr>
+<td>Suzuki–Miyaura coupling</td>
+<td><a href="programs/suzuki/development/run_1/iteration_02.py">Iteration 2</a> and <a href="programs/suzuki/development/run_1/iteration_04.py">iteration 4</a></td>
+</tr>
+<tr>
+<td>Sequential selection of amination conditions</td>
+<td><a href="analysis/policy.py">Expected improvement</a></td>
+</tr>
+</tbody></table></div>
+<p>Run <code>python analysis/chemistry.py barrier</code> to compare changes in the leaving group and incoming anion in matched test reactions. See <a href="evaluation.md">Evaluation</a> for the other examples.</p>
+<p><a href="goals.md">Task goals</a> describe how to propose and select a rule.</p>
+</article>
+<article data-file="goals.md" hidden>
+<h1>Design of a heuristic</h1>
+<h2>Example goal</h2>
+<p>The goal is to predict the forward activation barrier of an S<sub>N</sub>2 reaction in kcal/mol. The rule uses the substituents on the two carbons, the leaving group and the incoming anion. The objective is to minimize the mean absolute error on the development reactions.</p>
+<p><code>X</code> has six integer columns. The first two describe the attacked carbon and the next two describe the adjacent carbon. The latter carries one additional hydrogen. Substituent codes 0–4 denote H, NO₂, CN, CH₃ and NH₂. Leaving-group codes 0–2 denote F, Cl and Br. Incoming-anion codes 0–3 denote H, F, Cl and Br.</p>
+<p>In the <a href="programs/barrier/initial.py">initial rule</a>, <code>fit(X, y)</code> returns the mean barrier of the fitting reactions as its first item. The evaluator passes this value as the state to <code>predict(state, X)</code>, which assigns the same barrier to every reaction. Subsequent rules can use the six input columns to distinguish reactions.</p>
+<h2>Task goals</h2>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>Task</th>
+<th>Input</th>
+<th>Prediction</th>
+<th>Loss</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><a href="programs/suzuki/initial.py">suzuki</a></td>
+<td>Two partners, ligand, base and solvent</td>
+<td>Product UV peak area (%)</td>
+<td>RMSE</td>
+</tr>
+<tr>
+<td><a href="programs/amination/initial.py">amination</a></td>
+<td>Ligand, additive, base and aryl halide</td>
+<td>Product yield (%)</td>
+<td>RMSE</td>
+</tr>
+<tr>
+<td><a href="programs/hydration/initial.py">hydration</a></td>
+<td>SMILES</td>
+<td>Hydration free energy (kcal/mol)</td>
+<td>RMSE</td>
+</tr>
+<tr>
+<td><a href="programs/logd/initial.py">logd</a></td>
+<td>SMILES</td>
+<td>log D at pH 7.4</td>
+<td>RMSE</td>
+</tr>
+<tr>
+<td><a href="programs/barrier/initial.py">barrier</a></td>
+<td>Six reaction categories</td>
+<td>Forward barrier (kcal/mol)</td>
+<td>MAE</td>
+</tr>
+<tr>
+<td><a href="programs/benzene/initial.py">benzene</a></td>
+<td>Six ring carbons followed by their hydrogens (Å)</td>
+<td>Total energy (kcal/mol)</td>
+<td>MAE</td>
+</tr>
+<tr>
+<td><a href="programs/modulus/initial.py">modulus</a></td>
+<td>Composition, volume per atom and neighbour distances</td>
+<td>log₁₀(Kᵥᵣₕ/GPa)</td>
+<td>MAE</td>
+</tr>
+<tr>
+<td><a href="programs/perovskite/initial.py">perovskite</a></td>
+<td>Five atomic numbers, lattice length and fractional coordinates</td>
+<td>Formation energy (eV per cell)</td>
+<td>MAE</td>
+</tr>
+<tr>
+<td><a href="programs/precursors/initial.py">precursors</a></td>
+<td>Target formula</td>
+<td>A complete precursor set</td>
+<td>List error (%)</td>
+</tr>
+</tbody></table></div>
+<h2>Selection</h2>
+<p>Each task used four independent runs per method. All HL runs began with the same rule and its development score. In augmented HL each agent proposed its own first rule using GPT-6.3 Astra with ultra reasoning.</p>
+<p>Each agent received the task goal and the program interface. A separate evaluator returned development feedback after each proposal. The agents had no access to the test set, reference scores, other runs, publications or the internet.</p>
+<pre><code class="language-sh">python evaluate.py barrier --candidate programs/barrier/initial.py
+python select_rule.py barrier programs/barrier/initial.py programs/barrier/hl_1.py
+</code></pre>
+<p>Pass successive proposal files to <code>select_rule.py</code> in chronological order. For the paired feedback experiment, <code>--constant</code> returns the same acknowledgement at every step. After twelve proposals, <code>--test</code> selects the earliest executable program with minimum development loss and evaluates it once on the test set. The scripts score supplied Python programs locally.</p>
+</article>
+<article data-file="evaluation.md" hidden>
+<h1>Evaluation</h1>
+<p>The XYZ example and the S<sub>N</sub>2 benchmark are included. For the other tabulated inputs, place the companion archive <code>HL_inputs.zip</code> next to <code>evaluate.py</code> and run the first command below. The archive adds the prepared partitions, molecular counts, reference predictions and losses under <code>data/</code>.</p>
+<pre><code class="language-sh">python -m zipfile -e HL_inputs.zip .
+python evaluate.py suzuki --arm both
+python results.py
+</code></pre>
+<p>The evaluator fits each selected program independently. Use <code>--arm hl</code> or <code>--arm augmented</code> and <code>--run 1</code> through <code>--run 4</code> to select one program. With <code>--candidate FILE</code> the evaluator fits only the development model and returns its development loss.</p>
+<h2>Benchmarks</h2>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>Task</th>
+<th>Observations and partition</th>
+<th>Reference</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>suzuki</code></td>
+<td><a href="https://github.com/rxn4chemistry/rxn_yields">Suzuki–Miyaura screen</a>, split 0</td>
+<td><a href="https://github.com/rxn4chemistry/rxn_yields">Yield-BERT</a></td>
+</tr>
+<tr>
+<td><code>amination</code></td>
+<td><a href="https://github.com/rxn4chemistry/rxn_yields">Buchwald–Hartwig screen</a>, FullCV_01</td>
+<td>Yield-BERT</td>
+</tr>
+<tr>
+<td><code>hydration</code></td>
+<td><a href="https://github.com/MobleyLab/FreeSolv">FreeSolv</a>, O17</td>
+<td><a href="https://github.com/chemprop/chemprop">Chemprop</a></td>
+</tr>
+<tr>
+<td><code>logd</code></td>
+<td><a href="https://github.com/zyzisastudyreallyhardguy/LLM4SD">LLM4SD</a>, scaffold partition</td>
+<td>ChemDFM descriptors</td>
+</tr>
+<tr>
+<td><code>barrier</code></td>
+<td><a href="https://zenodo.org/records/10078142">Chemprop reaction benchmark</a>, barriers_sn2</td>
+<td>Chemprop</td>
+</tr>
+<tr>
+<td><code>benzene</code></td>
+<td><a href="https://www.sgdml.org/docs/datasets.html">MD17</a>, benzene 2017</td>
+<td><a href="https://github.com/atomistic-machine-learning/schnetpack">SchNet</a></td>
+</tr>
+<tr>
+<td><code>modulus</code></td>
+<td><a href="https://github.com/materialsproject/matbench">Matbench</a>, log_kvrh fold 0</td>
+<td><a href="https://github.com/txie-93/cgcnn">CGCNN</a></td>
+</tr>
+<tr>
+<td><code>perovskite</code></td>
+<td>Matbench, perovskites fold 0</td>
+<td>CGCNN</td>
+</tr>
+<tr>
+<td><code>precursors</code></td>
+<td><a href="https://github.com/jschrier/SynthGPT">SynthGPT</a>, random_cv1</td>
+<td>Fine-tuned GPT-3.5</td>
+</tr>
+</tbody></table></div>
+<p><code>results.py</code> averages the four test losses within each task, divides by its reference loss and averages over the nine tasks. The resulting relative losses are 0.7082 for HL and 0.6430 for augmented HL. It also summarizes the ten paired feedback comparisons, including <a href="https://github.com/schwallergroup/bh-hte-ood">amination success</a>, and the four MD17 energy comparisons. Reference losses are supplied as numerical inputs.</p>
+<h2>Program revisions</h2>
+<pre><code class="language-sh">python analysis/revisions.py selectivity
+python analysis/revisions.py precursors
+python analysis/revisions.py suzuki
+python analysis/reactions.py --revisions
+python analysis/chemistry.py barrier
+python analysis/chemistry.py selectivity
+</code></pre>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>Analysis</th>
+<th>Calculation</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Thiol addition with a held-out reactant</td>
+<td>Fit each of the 12 thiol addition programs with one imine or one thiol withheld in turn. The minimum development MAE is 0.1328 kcal/mol at iteration 11.</td>
+</tr>
+<tr>
+<td>Matched reaction pairs</td>
+<td>Match reactions differing in one group. Compute the median change for each of the four programs and average the medians.</td>
+</tr>
+<tr>
+<td>Precursor selection</td>
+<td>Fit the four precursor programs at iterations 1, 2, 4 and 11. The list error decreases from 21.29% to 20.20%.</td>
+</tr>
+<tr>
+<td>Imine exchange with catalyst 5</td>
+<td>For catalyst 5, subtract the selectivity for I2 from that for I4 with each of the five thiols.</td>
+</tr>
+<tr>
+<td>Base selection in Suzuki–Miyaura coupling</td>
+<td>Predict each of four bases with the aryl triflate, boronic ester, tricyclohexylphosphine and THF. The selected base changes from Et₃N to CsF.</td>
+</tr>
+<tr>
+<td>Base and ligand selection across runs</td>
+<td>Refit the retained programs for all four runs. The mean shortfalls at iteration 12 are 2.39 and 2.26 percentage points for base and ligand selection.</td>
+</tr>
+</tbody></table></div>
+<p>For Suzuki–Miyaura coupling, <a href="analysis/reactions.py">reactions.py</a> uses the initial rule until the first executable proposal. Each file in <code>programs/suzuki/development/run_*</code> replaces the preceding rule at the indicated iteration. The four final programs enter at iterations 12, 12, 10 and 11, respectively.</p>
+<p>The selected thiol addition program at iteration 11 is <a href="analysis/selectivity.py">selectivity.py</a>. <a href="analysis/chemistry.py">Matched comparisons</a> report changes in the direction of each reactant exchange.</p>
+<h2>Chemical applications</h2>
+<pre><code class="language-sh">python analysis/precursors.py
+python analysis/oxynitrides.py
+python analysis/spice.py
+python analysis/reactions.py --suzuki
+python analysis/search.py --replay
+python analysis/base_preference.py
+</code></pre>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>Analysis</th>
+<th>Calculation</th>
+<th>Expected result</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Precursors</td>
+<td>Fit each of the five SynthGPT folds. Omit the two nitrogen rules after fitting.</td>
+<td>44/52 complete sets, 24/52 with both rules omitted</td>
+</tr>
+<tr>
+<td><a href="analysis/balance.py">Oxynitride balances</a></td>
+<td>Compare the smallest sets of Si and Al donors at fixed background composition.</td>
+<td>41/52 when favouring Si₃N₄ and 27/52 when favouring AlN</td>
+</tr>
+<tr>
+<td>Aromatic C–H forces</td>
+<td>Average the sign accuracy of each of 500 molecules.</td>
+<td>75.37% for local inclination, 86.94% with neighbouring twists</td>
+</tr>
+<tr>
+<td><a href="https://github.com/Laboratoire-de-Chemoinformatique/3D-MIL-QSSR">Thiol addition</a></td>
+<td>Fit 384 reactions and predict 216. Remove the imine–thiol interaction without refitting.</td>
+<td>77/130 imine exchanges, 70/130 after removal</td>
+</tr>
+<tr>
+<td>Suzuki–Miyaura coupling</td>
+<td>Refit four programs and compare their choices with the supplied Yield-BERT choices.</td>
+<td>37.28% lower shortfall for bases and 25.79% for ligands</td>
+</tr>
+<tr>
+<td><a href="https://github.com/gomesgroup/olympus">Amination screen</a></td>
+<td>Repeat 200 HL searches from paired starts and compare with supplied <a href="https://github.com/b-shields/edbo">EDBO</a> best yields.</td>
+<td>Mean best yield at observation 20 of 95.96% for HL and 89.04% for EDBO</td>
+</tr>
+</tbody></table></div>
+<p><code>python analysis/search.py --example 0</code> prints the 20 reactions selected in the first amination search, in order. Omitting <code>--replay</code> computes the paired comparison from the supplied yields. <a href="analysis/base_preference.py">Base preference</a> compares the three bases for 48 combinations of halide and additive after each observation in the same search.</p>
+<h2>Molecular geometries</h2>
+<p>The two MD17 benzene 2017 examples use frame 252850 for energy and frame 62 for force direction. Run <code>python force.py</code> to compare the two sign predictions at atom 8. Here <code>h</code> is the C–H inclination in radians and <code>D</code> is the difference between the twists of adjacent carbon planes. Frame and atom numbers start at one. For the full energy tests, supply original <a href="https://www.sgdml.org/docs/datasets.html">MD17</a> trajectories. For force signs from the original gradients, supply <a href="https://zenodo.org/records/10975225">SPICE 2.0.1</a>. These trajectory files are distributed separately by their authors.</p>
+<pre><code class="language-sh">python evaluate.py benzene --md17 md17_benzene2017.npz --arm both
+python analysis/chemistry.py site --md17 md17_benzene2017.npz
+python analysis/chemistry.py benzene --md17 md17_benzene2017.npz
+python analysis/md17.py uracil md17_uracil.npz --train 250 --run 1
+python analysis/spice.py --hdf5 SPICE-2.0.1.hdf5
+</code></pre>
+<p>The <code>site</code> command returns frame 62, atom 8, the first site at which the two rules disagree in trajectory order. The <code>benzene</code> calculation compares all 737,231 such sites with the projected force.</p>
+<p><code>analysis/md17.py</code> accepts <code>malonaldehyde</code>, <code>uracil</code>, <code>salicylic_acid</code> and <code>aspirin</code>. Use <code>--train 250</code> or <code>--train 1000</code>. Omit <code>--run</code> to fit all six energy programs. The first uracil program at 250 geometries gives an MAE of 0.570002 kcal/mol.</p>
+</article>
+<article data-file="requirements.txt" hidden>
+<pre>numpy==1.24.4
+scipy==1.10.1
+scikit-learn==1.3.2
+rdkit-pypi==2022.9.5
+Pillow==10.1.0
+h5py==3.10.0
+</pre></article>
+<article data-file="LICENSE" hidden>
+<pre>MIT License
+
+Copyright (c) 2026 Heuristic Learning contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+</pre></article>
+<article class="source" data-file="force.py" hidden><a href="force.py" download>Download force.py</a><pre>import argparse
+from pathlib import Path
+import numpy as np
+from xyz import read_xyz
+from analysis.benzene_energy import ring
+from analysis.geometry import geometry, sign
+
+
+EXAMPLE = Path(__file__).resolve().parent / "examples" / "benzene_62.xyz"
+
+
+def directions(h, D):
+    local = sign(-h)
+    corrected = sign(-(h + D/3))
+    return local, corrected
+
+
+def site(file, atom):
+    elements, frames = read_xyz(file)
+    if not 1 &lt;= atom &lt;= len(elements) or elements[atom-1] != 1:
+        raise ValueError("Select a hydrogen atom by its one-based XYZ index")
+    carbon, hydrogen = ring(elements, frames)
+    which = (hydrogen == frames[:, atom-1, None, :]).all(axis=-1)
+    if not np.all(which.sum(axis=1) == 1):
+        raise ValueError("Could not identify the C–H bond")
+    g = geometry(carbon, hydrogen)
+    return g["f"][which], g["dt"][which]
+
+
+def main():
+    p = argparse.ArgumentParser()
+    p.add_argument("file", type=Path, nargs="?", default=EXAMPLE)
+    p.add_argument("--atom", type=int, default=8)
+    args = p.parse_args()
+    h, D = site(args.file, args.atom)
+    local, corrected = directions(h, D)
+    print("Atom    h (rad)           D    Local    Corrected")
+    for hi, di, a, b in zip(h, D, local, corrected):
+        print(f"{args.atom:4d} {hi:10.6f} {di:11.6f} {a:+8d} {b:+12d}")
+
+
+if __name__ == "__main__":
+    main()
+</pre></article>
+<article class="source" data-file="analysis/inorganic.py" hidden><a href="analysis/inorganic.py" download>Download inorganic.py</a><pre>from collections import Counter, defaultdict
+import re
+
+FINAL = 'OHXDVNL'
+HALOGENS = frozenset('F Cl Br I'.split())
+ADMIT = frozenset('Cu1 Mn2 Mn3 Co2 Ir4'.split())
+NOMINAL = {e: v for v, names in (
+    (1, 'Li Na K Rb Cs Ag H'), (2, 'Be Mg Ca Sr Ba Co Cu Zn Cd Hg Pb Ni Pd'),
+    (3, 'B Al Ga In Sc Y La Pr Nd Pm Sm Eu Gd Tb Dy Ho Er Tm Yb Lu Bi Fe Mn Cr Rh Au Tl'),
+    (4, 'Si Ge Sn Ti Zr Hf Ce Ru Ir Pt Os Th U Pu'), (5, 'V Nb Ta P As Sb'),
+    (6, 'S Se Te Mo W'), (7, 'Re'), (-1, 'F Cl Br I'), (-2, 'O'), (-3, 'N')
+) for e in names.split()}
+
+def elements(q):
+    return frozenset(re.findall('[A-Z][a-z]?', q))
+
+def amounts(q):
+
+    stack, end = [Counter()], 0
+    for match in re.finditer(r'([A-Z][a-z]?|[()])(\d+(?:\.\d+)?|\.\d+)?', q):
+        if match.start() != end:
+            raise ValueError('formula syntax')
+        end = match.end()
+        e, n = match.groups()
+        n = float(n or 1)
+        if e == '(':
+            stack.append(Counter())
+        elif e == ')':
+            part = stack.pop()
+            for atom, x in part.items():
+                stack[-1][atom] += x*n
+        else:
+            stack[-1][e] += n
+    if len(stack) != 1 or end != len(q):
+        raise ValueError('formula syntax')
+    return stack[0]
+
+def charges(q):
+
+    a = amounts(q)
+    if a.keys() - NOMINAL.keys():
+        return {}
+    balance = sum(a[x]*NOMINAL[x] for x in sorted(a))
+    result = {}
+    for e in sorted(a):
+        if a[e] &gt; 0:
+            v = NOMINAL[e] - balance/a[e]
+            if 1 &lt;= round(v) &lt;= 6 and abs(v-round(v)) &lt;= 0.25:
+                result[e] = e + str(round(v))
+    return result
+
+def ranking(c):
+    return sorted(c, key=lambda x: (-c[x], x))
+
+def compatible(val, admit):
+    choices = {}
+    for key, c in val.items():
+        if (admit is not None and key not in admit) or sum(c.values()) &lt; 10:
+            continue
+        e = key[:-1]
+        for p in ranking(c):
+            if elements(p) == {e, 'O'}:
+                a = amounts(p)
+                if 2*a['O'] == int(key[-1])*a[e] and 5*c[p] &gt;= 4*max(c.values()):
+                    choices[key] = p
+                    break
+    return choices
+
+def fit(train, flags=FINAL, admit=ADMIT):
+
+    prior, ox, salt, donor, val = (defaultdict(Counter) for _ in range(5))
+    for q, answers in train.items():
+        t = elements(q)
+        s = str(int('O' in t))
+        keys = charges(q) if 'V' in flags and 'O' in t else {}
+        for route in answers:
+            for p in route:
+                ep = elements(p)
+                if 'H' in flags and len(ep) == 2:
+                    for x in sorted(ep &amp; HALOGENS):
+                        salt[x+':'+next(iter(ep-{x}))][p] += 1
+                for e in sorted((t &amp; ep) - {'O'}):
+                    prior[e][p] += 1
+                    if e in keys:
+                        val[keys[e]][p] += 1
+                    if 'O' in flags:
+                        ox[s+e][p] += 1
+                    if 'X' in flags and e in HALOGENS and 'O' in t:
+                        donor[e][p] += 1
+
+    def modes(table):
+        return {key: ranking(c)[0] for key, c in table.items()}
+
+    return dict(flags=flags, val=compatible(val, admit), modes=modes(prior),
+                ox=modes(ox), salt=modes(salt),
+                donors={e: ranking(c) for e, c in donor.items()})
+
+def halide(state, q, t, x, src):
+    if 'O' not in t and 'H' in state['flags']:
+        chosen = {e: state['salt'][x+':'+e] for e in t-{x} if x+':'+e in state['salt']}
+        if chosen:
+            src.update(chosen)
+            del src[x]
+    if 'O' in t and 'X' in state['flags']:
+        qty = amounts(q)
+        for p in state['donors'].get(x, []):
+            metals = elements(p) - {x, 'N', 'H', 'O'}
+            if not metals &lt;= t:
+                continue
+            a = amounts(p)
+            left = {e: qty[e]-qty[x]*a[e]/a[x] for e in metals}
+            if any(v &lt; -1e-6 for v in left.values()):
+                continue
+            src[x] = p
+            if 'D' in state['flags']:
+                for e, v in left.items():
+                    if abs(v) &lt; 1e-6:
+                        del src[e]
+            break
+
+def sources(state, q, t):
+    s = str(int('O' in t))
+    src = {e: state['ox'].get(s+e, state['modes'][e]) for e in sorted(t-{'O'})}
+    if 'V' in state['flags'] and 'O' in t:
+        for e, k in charges(q).items():
+            if k in state['val']:
+                src[e] = state['val'][k]
+    if len(t &amp; HALOGENS) == 1:
+        halide(state, q, t, next(iter(t &amp; HALOGENS)), src)
+    if 'N' in state['flags'] and {'Si', 'O', 'N'} &lt;= t:
+        a = amounts(q)
+        extra = a['N'] - 4*a['Si']/3
+        if abs(extra) &lt; 1e-6:
+            src['N'] = 'Si3N4'
+            del src['Si']
+        elif 'L' in state['flags'] and 0 &lt; extra &lt;= a['Al']+1e-6 and 'Al' in src:
+            src['Si'], src['N'] = 'Si3N4', 'AlN'
+            if abs(extra-a['Al']) &lt; 1e-6:
+                del src['Al']
+    return src
+
+def predict(state, q):
+
+    return sorted(set(sources(state, q, elements(q)).values()))
+</pre></article>
+<article class="source" data-file="programs/precursors/development/iteration_02.py" hidden><a href="programs/precursors/development/iteration_02.py" download>Download iteration_02.py</a><pre>import math
+import re
+from collections import Counter, defaultdict
+
+_GROUPS = (
+    "Li Na K Rb Cs", "Be Mg Ca Sr Ba",
+    "Sc Y La Ce Pr Nd Pm Sm Eu Gd Tb Dy Ho Er Tm Yb Lu",
+    "Ti Zr Hf", "V Nb Ta", "Cr Mo W", "Mn Tc Re", "Fe Ru Os",
+    "Co Rh Ir", "Ni Pd Pt", "Cu Ag Au", "Zn Cd Hg", "Al Ga In",
+    "Si Ge Sn", "P As Sb", "S Se Te", "F Cl Br I", "Th U Np Pu"
+)
+_G = {e: row.split()[0] for row in _GROUPS for e in row.split()}
+_VAL = {e: v for v, row in (
+    (1, "H Li Na K Rb Cs Ag Tl"),
+    (2, "Be Mg Ca Sr Ba Zn Cd Hg Cu Ni Pd Pt Pb"),
+    (3, "B Al Ga In Sc Y La Ce Pr Nd Pm Sm Eu Gd Tb Dy Ho Er Tm Yb Lu Fe Co Cr Bi Au Rh"),
+    (4, "C Si Ti Zr Hf Ge Sn Mn Ru Ir Th"),
+    (5, "V Nb Ta P As Sb"),
+    (6, "Mo W S Se Te U"),
+    (-1, "F Cl Br I"), (-3, "N")
+) for e in row.split()}
+
+def _parse(s):
+    stack = [Counter()]
+    t = re.findall(r"[A-Z][a-z]?|\d+(?:\.\d*)?|\.\d+|[()\[\]{}]", s)
+    i = 0
+    while i &lt; len(t):
+        x = t[i]
+        i += 1
+        if x in ("(", "[", "{"):
+            stack.append(Counter())
+            continue
+        if x in (")", "]", "}"):
+            if len(stack) == 1:
+                continue
+            sub = stack.pop()
+        elif "A" &lt;= x[0] &lt;= "Z":
+            sub = {x: 1}
+        else:
+            continue
+        v = 1.0
+        if i &lt; len(t) and t[i][0] in ".0123456789":
+            v = float(t[i])
+            i += 1
+        for e in sub:
+            stack[-1][e] += v * sub[e]
+    while len(stack) &gt; 1:
+        sub = stack.pop()
+        stack[-1].update(sub)
+    return {e: v for e, v in stack[0].items() if v &gt; 0}
+
+def _group(e):
+    return _G.get(e, e)
+
+def _describe(formula):
+    raw = _parse(formula)
+    a = tuple(sorted(e for e in raw if e not in ("O", "H")))
+    n = sum(raw[e] for e in a) or 1.0
+    f = {e: raw[e] / n for e in a}
+    g = {}
+    gc = Counter()
+    for e in a:
+        h = _group(e)
+        g[h] = g.get(h, 0.0) + f[e]
+        gc[h] += 1
+    gs = frozenset((h, i) for h in gc for i in range(gc[h]))
+    o = raw.get("O", 0.0) / n
+    k = "metal"
+    if o:
+        k = "oxide"
+    else:
+        for name, atoms in (
+            ("chalc", ("S", "Se", "Te")),
+            ("hal", ("F", "Cl", "Br", "I")),
+            ("nit", ("N",)), ("pnict", ("P", "As")),
+            ("carb", ("C",)), ("bor", ("B",))
+        ):
+            if any(e in raw for e in atoms):
+                k = name
+                break
+    red = {}
+    if o:
+        delta = 2 * raw["O"] - raw.get("H", 0.0)
+        delta -= sum(_VAL.get(e, 3) * raw[e] for e in a)
+        for e in a:
+            q = _VAL.get(e, 3) + delta / raw[e]
+            if -3.1 &lt;= q &lt;= 8.1:
+                red[e] = round(q * 2)
+    sig = tuple(sorted(round(v, 3) for v in f.values()))
+    return a, f, g, gs, o, k, red, sig
+
+def _features(e, a, f, k, red, o):
+    yield (e,), 0.22, 1.0
+    yield (e, k), 1.55, 3.0
+    if k != "oxide":
+        yield (e, "noO"), 0.54, 4.0
+    if e:
+        if e in red:
+            yield (e, "val", red[e]), 0.86, 9.0
+        if o:
+            yield (e, "ox", round(24 * o)), 0.54, 8.0
+            yield (e, "site", round(24 * o), round(24 * f[e])), 0.67, 6.0
+        if f[e] &lt; 0.095:
+            yield (e, k, "minor"), 0.82, 5.0
+        elif f[e] &gt; 0.57:
+            yield (e, k, "major"), 0.42, 7.0
+    for x in a:
+        if x != e:
+            yield (e, k, "with", x), 1.08, 8.0
+
+def _keys(a, k, f, o, sig):
+    for e in a:
+        for h in sorted(set(_group(x) for x in a if x != e)):
+            yield (k, e, h)
+        if len(a) == 1:
+            yield (k, e, "alone")
+        else:
+            yield (k, e, sig, round(o, 2), round(f[e], 3))
+
+def fit(train):
+    counts = defaultdict(Counter)
+    index = defaultdict(list)
+    systems = Counter()
+    rows = []
+    atoms = {}
+    must = {}
+    freq = Counter()
+    parsed = {}
+    for formula, routes in sorted(train):
+        a, f, g, gs, o, k, red, sig = _describe(formula)
+        active = set(a)
+        features = {e: tuple(key for key, w, s in _features(e, a, f, k, red, o))
+                    for e in a + ("",)}
+        rr = []
+        for route in sorted(routes):
+            r = tuple(sorted(set(p for p in route if p and p not in ("O2", "H2O"))))
+            if not r:
+                continue
+            for p in r:
+                if p not in atoms:
+                    parsed[p] = _parse(p)
+                    atoms[p] = frozenset(parsed[p]) - {"O", "H"}
+                    must[p] = set(atoms[p])
+                must[p].intersection_update(active)
+                freq[p] += 1
+            opts = {e: tuple(p for p in r if e in atoms[p]) for e in a}
+            opts[""] = tuple(p for p in r if not (atoms[p] &amp; active))
+            rr.append(opts)
+            for e, opt in opts.items():
+                if opt or not e:
+                    for key in features[e]:
+                        counts[key][opt] += 1
+        if rr:
+            j = len(rows)
+            rows.append((a, f, g, gs, o, k, sig, tuple(rr)))
+            systems[k, a] += 1
+            for key in _keys(a, k, f, o, sig):
+                index[key].append(j)
+    templates = defaultdict(dict)
+    for p in sorted(parsed, key=lambda p: (freq[p], p)):
+        d = parsed[p]
+        for e in sorted(atoms[p]):
+            shape = tuple(sorted(("*" if x == e else x, round(d[x] / d[e], 5))
+                                 for x in d))
+            templates[_group(e), shape][e] = p
+    trans = {}
+    for table in templates.values():
+        for x, p in table.items():
+            for y, q in table.items():
+                if x != y:
+                    trans[x, y, p] = q
+    state = (dict(counts), dict(index), systems, rows, atoms, must, trans, parsed)
+    return state, 0, len(rows)
+
+def _replace(opt, old, new, atoms, trans):
+    out = []
+    for p in opt:
+        if old in atoms[p]:
+            p = trans.get((old, new, p))
+            if not p:
+                return None
+        out.append(p)
+    return tuple(sorted(set(out)))
+
+def predict(state, formula):
+    counts, index, systems, rows, atoms, must, trans, parsed = state
+    a, f, g, gs, o, k, red, sig = _describe(formula)
+    if not a:
+        return []
+    active = frozenset(a)
+    valid = {p for p in atoms if must[p] &lt;= active}
+    roles = a + ("",)
+    dist = {e: Counter() for e in roles}
+    for e in roles:
+        d = dist[e]
+        prior = counts.get((e, k), {})
+        np = sum(prior.values())
+        for key, weight, smooth in _features(e, a, f, k, red, o):
+            table = counts.get(key)
+            if not table:
+                continue
+            nt = sum(table.values())
+            scale = weight / (nt + smooth)
+            if np and len(key) == 4 and key[2] == "with":
+                overlap = sum(min(c / nt, prior.get(opt, 0) / np)
+                              for opt, c in table.items())
+                scale *= 1 + 1.8 * (1 - overlap) * nt / (nt + 15)
+            for opt, c in table.items():
+                if all(p in valid for p in opt):
+                    if e or not any(atoms[p] &amp; active for p in opt):
+                        d[opt] += scale * c
+
+    ids = set()
+    for key in _keys(a, k, f, o, sig):
+        ids.update(index.get(key, ()))
+    for e in a:
+        ids.update(index.get((k, e, "alone"), ()))
+    joint = defaultdict(Counter)
+    n = len(a)
+    for j in sorted(ids):
+        b, bf, bg, bs, bo, bk, bsig, rr = rows[j]
+        common = tuple(e for e in a if e in bf)
+        m = len(b)
+        factor = 2.0 / (n + m)
+        same = len(common) * factor
+        similar = len(gs &amp; bs) * factor
+        mass = sum(min(f[e], bf[e]) for e in common)
+        groupmass = sum(min(v, bg.get(h, 0.0)) for h, v in g.items())
+        od = abs(o - bo) / (0.55 + max(o, bo))
+        cost = (3.55 * (1 - same) + 2.15 * (1 - similar)
+                + 2.25 * (1 - mass) + 3.35 * (1 - groupmass) + 5.1 * od)
+        w = 6.0 * math.exp(-cost)
+        w *= 1.0 + 3.0 * math.exp(-21.0 * (1.0 - groupmass + od))
+        if sig == bsig and od &lt; 0.012:
+            w *= 1.36
+            if all(abs(f[e] - bf[e]) &lt; 0.002 for e in common):
+                w += 2.0 * same ** 3
+        w /= math.sqrt(systems[bk, b]) * len(rr)
+        if w &lt; 0.002:
+            continue
+        old = new = None
+        if n == m and len(common) == n - 1 and gs == bs:
+            old = min(x for x in b if x not in active)
+            new = min(x for x in a if x not in bf)
+        local = {}
+        for e in common:
+            ratio = min(f[e], bf[e]) / max(f[e], bf[e])
+            local[e] = w * (0.26 + 0.74 * math.sqrt(ratio))
+            if f[e] &lt; 0.15 and ratio &gt; 0.965:
+                local[e] *= 1.63
+        for opts in rr:
+            matched = {}
+            for e in common:
+                opt = opts[e]
+                if not opt:
+                    continue
+                scale = local[e]
+                if old and any(old in atoms[p] for p in opt):
+                    opt = _replace(opt, old, new, atoms, trans)
+                    scale *= 0.60
+                if opt and all(p in valid for p in opt):
+                    dist[e][opt] += scale
+                    matched[e] = opt
+            if old and opts[old]:
+                opt = _replace(opts[old], old, new, atoms, trans)
+                if opt and all(p in valid for p in opt):
+                    dist[new][opt] += 0.42 * w
+                    if w &gt; 0.25:
+                        matched[new] = opt
+            extra = opts[""]
+            if all(p in valid and not (atoms[p] &amp; active) for p in extra):
+                dist[""][extra] += w
+            if len(matched) &gt;= 2:
+                keys = tuple(sorted(matched))
+                v = w * (0.52 if new in matched else 1.0)
+                joint[keys][tuple(matched[e] for e in keys)] += v
+
+    if not dist[""]:
+        dist[""][()] = 1.0
+    choices = {}
+    for e in roles:
+        d = dist[e]
+        if not d:
+            d[()] = 1.0
+        total = sum(d.values())
+        d = {opt: v / total for opt, v in d.items()}
+        dist[e] = d
+        best = sorted(d.items(), key=lambda z: (-z[1], z[0]))
+        choices[e] = [(opt, v) for opt, v in best[:8]
+                      if v &gt;= best[0][1] * 0.012]
+    order = sorted(roles, key=lambda e: (not e, -choices[e][0][1], e))
+    beam = {(): 1.0}
+    for e in order:
+        nxt = {}
+        for r, value in beam.items():
+            covered = e and any(e in atoms[p] for p in r)
+            if covered:
+                obs = tuple(p for p in r if e in atoms[p])
+                prob = dist[e].get(obs, 0.025)
+                nxt[r] = max(nxt.get(r, 0.0), value * prob)
+            for opt, prob in choices[e]:
+                route = tuple(sorted(set(r).union(opt)))
+                v = value * prob
+                if v &gt; nxt.get(route, 0.0):
+                    nxt[route] = v
+        beam = dict(sorted(nxt.items(), key=lambda x: (-x[1], x[0]))[:54])
+
+    patterns = []
+    weight = 0.0
+    for keys, table in joint.items():
+        other = tuple(e for e in roles if e not in keys)
+        patterns.append((keys, table, other))
+        weight += sum(table.values())
+    best = None
+    high = -1.0
+    for r in sorted(beam):
+        if not r:
+            continue
+        obs = {e: tuple(p for p in r if e in atoms[p]) for e in a}
+        obs[""] = tuple(p for p in r if not (atoms[p] &amp; active))
+        probs = {}
+        base = 1.0
+        balance = 1.0
+        for e in roles:
+            opt = obs[e]
+            v = dist[e].get(opt)
+            if v is None:
+                v = 0.0001
+                if opt:
+                    for sub, z in choices[e]:
+                        if sub and all(p in opt for p in sub):
+                            v = max(v, 0.055 * z)
+                    if e and all(len(atoms[p] &amp; active) &gt; 1 for p in opt):
+                        v = max(v, 0.022)
+            if e and not opt and () not in dist[e]:
+                v *= 0.001
+            if e and opt and all(len(atoms[p] &amp; active) &gt; 1 for p in opt):
+                v = v ** 0.72
+                for x in a:
+                    if x != e and x in atoms[opt[0]] and x not in ("C", "N"):
+                        need = f[e] * min(parsed[p].get(x, 0) / parsed[p][e]
+                                          for p in opt)
+                        if need &gt; 1.08 * f[x]:
+                            balance *= max(0.06, (f[x] / need) ** 2.4)
+            probs[e] = v
+            base *= v
+        support = 0.0
+        for keys, table, other in patterns:
+            v = table.get(tuple(obs[e] for e in keys), 0.0)
+            if v:
+                for e in other:
+                    v *= probs[e]
+                support += v
+        score = balance * (base + support / (3.0 + 0.72 * weight))
+        if score &gt; high:
+            best, high = r, score
+    return list(best) if best else []
+</pre></article>
+<article class="source" data-file="analysis/geometry.py" hidden><a href="analysis/geometry.py" download>Download geometry.py</a><pre>import numpy as np
+
+A = 31.322366962356064
+B = 41.49923118059397
+K = B / (4.0*A)
+EPS = 1.e-12
+
+def shift(x, k):
+
+    return np.roll(x, -k, axis=-1)
+
+def step(v, k):
+
+    return np.roll(v, -k, axis=-2)
+
+def dot(a, b):
+    return np.sum(a*b, axis=-1)
+
+def unit(a):
+    length = np.sqrt(dot(a, a))
+    if np.any(length &lt;= EPS):
+        raise ValueError("Degenerate geometry")
+    return a / length[..., None]
+
+def sign(x):
+
+    x = np.asarray(x)
+    return np.where(np.isfinite(x) &amp; (np.abs(x) &gt; EPS), np.sign(x), 0).astype(np.int8)
+
+def project(v, n):
+
+    return dot(v, n)
+
+def _plane(X, ref):
+
+    Y = X-X.mean(axis=-2, keepdims=True)
+    values, vectors = np.linalg.eigh(Y.swapaxes(-2, -1) @ Y)
+    v = vectors[..., :, 0]
+    d = dot(v, ref)
+    bad = (values[..., 1]-values[..., 0] &lt;= EPS) | (np.abs(d) &lt;= EPS)
+    return np.where(bad[..., None], np.nan, v*np.sign(d)[..., None])
+
+def _asin(x):
+    return np.arcsin(np.clip(x, -1., 1.))
+
+def geometry(C, H, orientation=1):
+
+    C, H = np.asarray(C, dtype=float), np.asarray(H, dtype=float)
+    if C.shape[-2:] != (6, 3) or H.shape != C.shape or not np.isfinite(C).all():
+        raise ValueError("Expected paired (...,6,3) arrays with finite carbon ring")
+    if orientation not in (-1, 1):
+        raise ValueError("Expected a global orientation of +1 or -1")
+    valid = np.isfinite(H).all(axis=-1)
+    if not (valid | np.isnan(H).all(axis=-1)).all():
+        raise ValueError("Absent H requires a full NaN row")
+    q = unit(step(C, 1)-C)
+    p = -step(q, -1)
+    n = orientation*unit(np.cross(q, p))
+    u = unit(H-C)
+    f = _asin(dot(n, u))
+
+    t = orientation*dot(np.cross(n, step(n, 1)), q)
+    dt = t-shift(t, -1)
+    delta = dt/3.
+    b = -unit(p+q)
+    rotated = n*np.cos(delta)[..., None]+b*np.sin(delta)[..., None]
+    smooth = unit(step(n, -1)+n+step(n, 1))
+    ring = _plane(C[..., None, :, :], n)
+    local = _plane(np.stack([step(C, k) for k in range(-2, 3)], axis=-2), n)
+    score = dict(tilt=-f, third=-(f+delta), exact=-(f+K*dt),
+                 rotated=-_asin(dot(u, rotated)), smooth=-_asin(dot(u, smooth)),
+                 ls5=-_asin(dot(u, local)), ls6=-_asin(dot(u, ring)))
+    pred = {k: sign(x) for k, x in score.items()}
+    disagreement = valid &amp; (pred["tilt"]*pred["third"] == -1)
+    return dict(valid=valid, n=n, u=u, p=p, q=q, f=f, t=t, dt=dt,
+                score=score, pred=pred, disagree=disagreement)
+</pre></article>
+<article class="source" data-file="analysis/selectivity.py" hidden><a href="analysis/selectivity.py" download>Download selectivity.py</a><pre>import numpy as np
+import re
+
+def _graph(s):
+    a=[]
+    g=[]
+    stack=[]
+    ring={}
+    p=-1
+    for t in re.findall(r'Cl|Br|\[[^\]]+\]|[A-Za-z]|\d|\(|\)',s):
+        if t=='(':
+            stack.append(p)
+        elif t==')':
+            p=stack.pop()
+        elif t.isdigit():
+            if t in ring:
+                j=ring.pop(t)
+                g[p].append(j)
+                g[j].append(p)
+            else:
+                ring[t]=p
+        else:
+            if t.startswith('['):
+                t=re.findall(r'Cl|Br|[A-Za-z]',t)[0]
+            a.append(t)
+            g.append([])
+            j=len(a)-1
+            if p&gt;=0:
+                g[p].append(j)
+                g[j].append(p)
+            p=j
+    return a,g
+
+def _aryl(a,g,root,link):
+    d={root:0}
+    queue=[root]
+    for j in queue:
+        for k in g[j]:
+            if k not in d and a[k] in ('c','n','o','s','b'):
+                d[k]=d[j]+1
+                queue.append(k)
+    f=float(len(d)&gt;6)
+    e=-.14*f
+    o=z=h=0.
+    for j in d:
+        if a[j]=='n':
+            e+=.7
+            h+=.75
+        if a[j] in ('o','s'):
+            e-=.46
+            h+=.55
+        for k in g[j]:
+            if k in d or k==link:
+                continue
+            atom=a[k]
+            nb=[a[u] for u in g[k] if u!=j]
+            meta=d[j]==2
+            bulk=.65
+            if atom=='O':
+                val=.18 if meta else -.84
+                bulk=.75
+            elif atom=='N':
+                val=1.35 if nb.count('O')&gt;=2 else (-.25 if meta else -1.1)
+                bulk=.9
+            elif atom=='F':
+                val=.56 if meta else .12
+                bulk=.25
+            elif atom in ('Cl','Br','I'):
+                val=.66 if meta else .42
+                bulk=.68 if atom=='Cl' else .83
+            elif atom=='C':
+                if nb.count('F')&gt;=2:
+                    val=.85 if meta else 1.
+                    bulk=1.
+                elif 'O' in nb or 'N' in nb:
+                    val=.76
+                    bulk=.85
+                else:
+                    val=-.15 if meta else -.37
+                    bulk=.65+.12*len(nb)
+            elif atom=='S':
+                val=.9 if 'O' in nb else -.25
+            else:
+                val=.05
+            e+=val
+            z+=bulk
+            if d[j]==1:
+                o+=bulk
+    if f and any(len(g[k])&gt;=3 for k in g[root] if k in d):
+        o+=.92
+    return max(-1.4,min(1.5,e)),o,f,z,h
+
+def _features(s,axis):
+    a,g=_graph(s)
+    root=link=-1
+    for j in range(len(a)):
+        if axis==0 and a[j]=='N':
+            for k in g[j]:
+                if a[k]=='C' and len(g[k])==2:
+                    for u in g[k]:
+                        if u!=j:
+                            root,link=u,k
+        if axis==1 and a[j]=='S' and len(g[j])==1:
+            root,link=g[j][0],j
+    arom=root&gt;=0 and a[root] in ('c','n','s','o')
+    q=0.
+    if arom:
+        e,o,f,z,h=_aryl(a,g,root,link)
+        if axis==0:
+            v=[.14*e,.31*o,.25*f,.13*z,.4*h,0.]
+            u=.59+.025*min(z,1.)+.075*f+.11*h
+        else:
+            q=1.+.072*e-.055*o
+            v=[1.+.035*e,.13*e,.29*o,.2*f,.06*z,.23*h,0.]
+            u=.043+.012*min(z,1.)+.07*f+.08*h
+    else:
+        b=benzyl=0.
+        if root&gt;=0:
+            b=max(0.,len(g[root])-2.)
+            benzyl=float(any(a[k]=='c' for k in g[root]))
+        if axis==0:
+            v=[-.13,.55*b,0.,0.,0.,1.2]
+            u=.6
+        else:
+            q=.27*benzyl-.17*b
+            v=[.25*benzyl-.075*b,0.,.12*b,0.,0.,0.,.18*benzyl]
+            u=.044+.013*b+.05*benzyl
+    return v,u,q,1. if arom else -1.
+
+def _domain(names,axis,mult=1.):
+    f=[_features(s,axis) for s in names]
+    x=np.array([r[0] for r in f])
+    u=np.array([r[1] for r in f])*mult
+    q=np.array([r[2] for r in f])
+    fam=np.array([r[3] for r in f])
+    k=x@x.T+np.diag(u)
+    m=k.mean(axis=0)
+    k=k-m[:,None]-m[None,:]+m.mean()
+    scale=max(float(np.trace(k)/len(names)),1.e-9)
+    return (names,x,u,m,scale),k/scale,q,fam
+
+def _cross(domain,s,axis):
+    names,x,u,m,scale=domain
+    f,_,q,p=_features(s,axis)
+    k=x@np.array(f)
+    if s in names:
+        j=names.index(s)
+        k[j]+=u[j]
+    return (k-k.mean()-m+m.mean())/scale,q,p
+
+def _energy(x):
+    t=max(3.8*float(np.median(np.abs(x))),.045)
+    return float(np.mean(np.minimum(x*x,t*t)))
+
+def fit(rows):
+    im=sorted(set(r[0] for r in rows))
+    th=sorted(set(r[1] for r in rows))
+    ca=sorted(set(r[2] for r in rows))
+    ni,nt,nc=len(im),len(th),len(ca)
+    y=np.empty((nc,ni,nt))
+    for i,t,c,v in rows:
+        y[ca.index(c),im.index(i),th.index(t)]=v
+    di,ki,_,_=_domain(im,0)
+    dt,kt,q,fam=_domain(th,1)
+    r=y-np.median(y,axis=1,keepdims=True)
+    s=np.sqrt(np.mean(r*r,axis=(1,2),keepdims=True))
+    lim=1.22*s+1.16*np.median(s)+.018
+    y=y-.54*(r-np.clip(r,-lim,lim))
+    mu=y.mean(axis=(1,2))
+    z=y-mu[:,None,None]
+    ai=z.mean(axis=2)
+    at=z.mean(axis=1)
+    h=z-ai[:,:,None]-at[:,None,:]
+    qm=float(q.mean())
+    q=q-qm
+    slope=float((at.mean(axis=0)@q)/(q@q+.003))
+    trend=slope*q
+    vh=max(_energy(h),.00015)
+    vi=_energy(ai)
+    a0=max(vi-vh/(nt-1),.22*vi,.00055)
+    d0=.43*vh+.00008
+    n0=.59*vh*ni*nt/((ni-1)*(nt-1))+.00018
+    diff=fam[:,None]!=fam[None,:]
+    same=(~diff)&amp;(~np.eye(nt,dtype=bool))
+    v=z-at[:,None,:]
+    lv=np.mean(v*v,axis=1)
+    cw=1./(.055+np.sqrt(lv.mean(axis=1)))
+    cw=cw/cw.sum()
+    cov=np.einsum('cit,ciu,c-&gt;tu',v,v,cw)/(ni-1)
+    own=np.diag(cov)
+    pair=(own[:,None]+own[None,:])*.5
+    err=pair-cov
+    norm=cov/(pair+.0004)*own.mean()
+    near=float(norm[same].mean())
+    far=float(norm[diff].mean())
+    eps=max(float(own.mean()-near),.0003)
+    a=.29*a0+.71*max(.00018,.5*(near+far)*(ni-1)/ni)
+    d=.29*d0+.71*max(.00015,.5*(near-far)*(ni-1)/ni)
+    noise=.29*n0+.71*eps
+    p=fam-fam.mean()
+    p=p/(p@p)
+    bc=(at-trend[None,:])@p
+    between=float(cw@(bc*bc)-(p@cov@p)/ni)
+    b=.15*_energy(at)+.85*max(.002,between)
+    gaps=at[:,:,None]-at[:,None,:]
+    gaps-=np.einsum('c,ctu-&gt;tu',cw,gaps)[None,:,:]
+    spec=.5*np.einsum('c,ctu-&gt;tu',cw,gaps*gaps)/(1.-cw@cw)-err/ni
+    kd=np.diag(kt)
+    prior=.92*b*((kd[:,None]+kd[None,:])*.5-kt)
+    mult=np.empty(nt)
+    for j in range(nt):
+        mask=same&amp;(fam[:,None]==fam[j])
+        if not np.any(mask):
+            mask=same
+        target=.76*spec[mask].mean()+.24*spec[same].mean()
+        ratio=target/max(float(prior[mask].mean()),.0001)
+        mult[j]=.18+.82*np.clip((ratio-.11)/.89,.01,2.55)
+    dt,kt,_,_=_domain(th,1,mult)
+    st=np.clip((mu-mu.mean())/max(float(mu.std()),.12),-2.1,2.1)
+    sc=np.array([1. if 'CCCC' in c else -1. for c in ca])
+    u=np.outer(st,st)
+    v=np.outer(sc,sc)
+    gb=b*(.055+.043*u+.024*v+.92*np.eye(nc))
+    gi=.034+.034*u+.018*v+.945*np.eye(nc)
+    k=np.kron(gi,np.kron(ki,a+d*np.outer(fam,fam)))
+    k+=np.kron(gb,np.kron(np.ones((ni,ni)),kt))
+    rel=np.clip(.91*(own-own.mean())/(own.mean()+.0005),-.52,.78)
+    lv=.57*lv+.43*np.mean(h*h,axis=1)
+    lm=lv.mean(axis=1,keepdims=True)
+    shrink=(ni-1)/(ni+.8)
+    rm=np.clip(rel[None,:]+shrink*(lv-lm)/(lm+.005),-.74,1.42)
+    ji=np.ones((ni,ni))/ni
+    pt=np.eye(nt)-np.ones((nt,nt))/nt
+    reg=np.kron(np.eye(ni)-ji,np.diag(rel))
+    k+=noise*np.kron(np.eye(nc),np.eye(ni*nt)+reg)
+    n=ni*nt
+    for j in range(nc):
+        m=j*n
+        k[m:m+n,m:m+n]+=noise*np.kron(ji,pt@np.diag(rm[j])@pt)
+    rhs=(z-trend[None,None,:]).ravel()
+    w=np.linalg.solve(k,rhs).reshape(nc,ni,nt)
+    mu-=noise*(w.mean(axis=1)*rm).mean(axis=1)
+    ia=a*(gi@w.sum(axis=2))
+    idf=d*(gi@(w@fam))
+    tb=gb@w.sum(axis=1)
+    state=(ca,di,th,mult,mu,ia,idf,tb,qm,slope)
+    return state,int(ia.size+idf.size+tb.size+mu.size+mult.size+2),0
+
+def predict(state,imine,thiol,catalyst):
+    ca,di,th,mult,mu,ia,idf,tb,qm,slope=state
+    dt,_,_,_=_domain(th,1,mult)
+    j=ca.index(catalyst)
+    x,_,_=_cross(di,imine,0)
+    t,q,f=_cross(dt,thiol,1)
+    return float(
+        mu[j]
+        + slope * (q - qm)
+        + x @ (ia[j] + f * idf[j])
+        + t @ tb[j]
+    )
+</pre></article>
+<article class="source" data-file="programs/suzuki/development/run_1/iteration_04.py" hidden><a href="programs/suzuki/development/run_1/iteration_04.py" download>Download iteration_04.py</a><pre>def _codes(X):
+    a = X[:, 0]
+    b = X[:, 1]
+    h = np.maximum(a - 2, 0)
+    o = np.where(a &lt; 3, a, np.where(b == 3, 0, b + 1))
+    p = h * 3 + o
+    l = X[:, 2]
+    t = X[:, 3]
+    s = X[:, 4]
+    c = (p * 8 + t) * 4 + s
+    return np.array([c, l]).T.copy(), (p * 12 + l) * 32 + t * 4 + s
+
+def _transform(y):
+    r = np.clip((y - 52.0) / 53.0, -0.985, 0.985)
+    u = r / np.sqrt(2.0 + 2.0 * np.sqrt(1.0 - r * r))
+    u = u / np.sqrt(2.0 + 2.0 * np.sqrt(1.0 - u * u))
+    p = u
+    a = u
+    for k in range(1, 11):
+        p = p * u * u * ((2 * k - 1) ** 2 / (2 * k * (2 * k + 1)))
+        a = a + p
+    return 212.0 * a + (y - 52.0 - 53.0 * r) / np.sqrt(1.0 - r * r)
+
+def _reverse(z):
+    u = np.clip(z / 53.0, -1.5707963267948966, 1.5707963267948966)
+    p = u
+    a = u
+    for k in range(1, 11):
+        p = -p * u * u / (2 * k * (2 * k + 1))
+        a = a + p
+    return a
+
+def _split(z):
+    parts = [z.reshape(15, 12, 8, 4, 2)]
+    for j in range(1, 4):
+        low = [p.mean(axis=j, keepdims=True) for p in parts]
+        parts = low + [p - q for p, q in zip(parts, low)]
+    return parts
+
+def _apply(a, p, t):
+    return (a @ p.reshape(15, -1)).reshape(
+        15, 12 if t % 2 else 1, 8 if (t // 2) % 2 else 1,
+        4 if t // 4 else 1, 2)
+
+def _inverse(a):
+    f = la.cho_factor(a.T, lower=True, overwrite_a=True, check_finite=False)
+    return la.cho_solve(f, np.eye(len(a)).T, overwrite_b=True,
+                        check_finite=False)
+
+def _prior(df):
+    p = np.arange(15)
+    h = p // 3
+    o = p % 3
+    same = (h[:, None] == h[None, :]) * 1.0
+    boron = (o[:, None] == o[None, :]) - 1.0 / 3.0
+    f = (h[:, None] &gt; 0) * (h[None, :] &gt; 0)
+    r = (h[:, None] == 0) * (h[None, :] == 0)
+    a = np.ones((15, 15)) / 15.0
+    b = same / 3.0 - a
+    c = boron * f / 4.0
+    d = boron * r
+    e = np.eye(15) - a - b - c - d
+    projectors = (a, b, c, d, e)
+    v = ((500., 160., 95., 28.), (95., 60., 30., 12.),
+         (9., 8., 8., 2.), (10., 4., 3., 1.5),
+         (24., 28., 16., 6.), (35., 20., 12., 5.),
+         (8., 5., 4., 2.), (6., 3., 2., 0.))
+    matrices = []
+    for t, (u, x, y, z) in enumerate(v):
+        m = 15.0 * u * a + 3.75 * x * b + 6.0 * y * c
+        m += 1.5 * (0.6 * y + z) * d + 2.0 * z * e
+        matrices.append(m * (384.0 / df[t]))
+    return np.array(matrices), projectors
+
+def _missing(inv, mask, bounds, table):
+    v = np.zeros((8, 15, 15))
+    for i in range(15):
+        a = slice(bounds[i], bounds[i + 1])
+        for j in range(i + 1):
+            b = slice(bounds[j], bounds[j + 1])
+            x = inv[a, b]
+            m = mask[a, b]
+            r = np.array([x[m == k].sum() for k in range(8)]) @ table
+            v[:, i, j] = r
+            v[:, j, i] = r
+    return v
+
+def _modes(parts, cov, noise, df, weights):
+    dims = (12, 8, 4)
+    ii = np.arange(15)
+    latent = []
+    reliability = []
+    for t in range(8):
+        a = cov[t] @ _inverse(cov[t] + np.eye(15) * noise)
+        latent.append(_apply(a, parts[t], t))
+        reliability.append(max(0.0, a[ii, ii].mean()))
+    result = []
+    for j, k in enumerate(dims):
+        prior = (np.eye(k) - 1.0 / k) * (k / (k - 1.0))
+        g = np.zeros((k, k))
+        total = 0.0
+        for t in range(1, 8):
+            if (t // (2 ** j)) % 2:
+                left = 15
+                for q in range(j):
+                    if (t // (2 ** q)) % 2:
+                        left *= dims[q]
+                p = latent[t]
+                p = p - 0.72 * p.mean(axis=0, keepdims=True)
+                x = (p * np.sqrt(weights)).reshape(left, k, -1)
+                x = np.array([x[:, i, :].reshape(-1) for i in range(k)])
+                w = (df[t] / (k - 1)) ** 0.38 * reliability[t] ** 0.85
+                g += w * k * (x @ x.T) / max(1.e-12, (x * x).sum())
+                total += w
+        result.append(0.36 * prior + 0.64 * g / max(1.e-12, total))
+    return tuple(result)
+
+def _structure(ids, targets, weights):
+    grid = np.zeros((5760, 2))
+    grid[ids] = targets
+    given = _split(grid)
+    absent = np.ones(5760, dtype=bool)
+    absent[ids] = False
+    holes = np.arange(5760)[absent]
+    pairs = holes // 384
+    bounds = [0]
+    for i in range(15):
+        bounds.append(bounds[-1] + int((pairs == i).sum()))
+    mask = np.zeros((len(holes), len(holes)), dtype=np.int64)
+    table = np.ones((8, 8)) / 384.0
+    for j, k in enumerate((12, 8, 4)):
+        u = (holes // (32, 4, 1)[j]) % k
+        mask += (2 ** j) * (u[:, None] == u[None, :])
+        b = (np.arange(8) // (2 ** j)) % 2
+        table *= 1.0 + b[None, :] * (k * b[:, None] - 2.0)
+    df = table[7] * 384.0
+    prior, projectors = _prior(df)
+    cov = prior.copy()
+    noise = np.ones(15) * 47.0
+    ii = np.arange(15)
+    counts = (1, 12, 8, 96, 4, 48, 32, 384)
+    freedom = (0.0, 0.77, 0.73, 0.79, 0.67, 0.82, 0.76, 0.62)
+    for step in range(5):
+        prec = np.array([_inverse(c + np.eye(15) * noise) for c in cov])
+        if len(holes):
+            q = (table @ prec.reshape(8, -1)).reshape(8, 15, 15)
+            inv = _inverse(q[mask, pairs[:, None], pairs[None, :]])
+            rhs = sum(_apply(prec[t], given[t], t) for t in range(8))
+            grid[holes] = -(inv @ rhs.reshape(5760, 2)[holes])
+            missing = _missing(inv, mask, bounds, table)
+            inv = ()
+        else:
+            missing = np.zeros((8, 15, 15))
+        parts = _split(grid)
+        change = np.zeros(15)
+        updated = cov.copy()
+        for t in range(8):
+            x = (parts[t] * np.sqrt(weights)).reshape(15, -1)
+            m = ((x @ x.T) * (384.0 / counts[t]) + missing[t]) / df[t]
+            delta = prec[t] @ m @ prec[t] - prec[t]
+            change += df[t] * delta[ii, ii] / 384.0
+            if t:
+                a = cov[t] + cov[t] @ delta @ cov[t]
+                a = 0.5 * (a + a.T)
+                pooled = sum(p * ((p * a).sum() / d)
+                             for p, d in zip(projectors, (1, 4, 2, 2, 6)))
+                u = freedom[t]
+                updated[t] = 0.97 * (u * a + (1.0 - u) * pooled) + 0.03 * prior[t]
+        noise = np.clip(noise + noise * noise * change, 3.0, 750.0)
+        noise = 0.98 * noise + 0.02 * noise.mean()
+        cov = updated
+    modes = _modes(parts, cov, noise, df, weights)
+    cov *= df[:, None, None] / 384.0
+    return cov, modes, noise
+
+def _tables(cov, modes):
+    u = np.arange(480)
+    p = u // 32
+    b = (u // 4) % 8
+    s = u % 4
+    kb = modes[1][b[:, None], b[None, :]]
+    ks = modes[2][s[:, None], s[None, :]]
+    z = np.zeros((2, 480, 480))
+    for t in range(8):
+        r = cov[t][p[:, None], p[None, :]]
+        if (t // 2) % 2:
+            r *= kb
+        if t // 4:
+            r *= ks
+        z[t % 2] += r
+    return z
+
+def _kernel(x, train, tab, ligand):
+    a = x[:, 0, None]
+    b = train[None, :, 0]
+    r = tab[1, a, b]
+    r *= ligand[x[:, 1, None], train[None, :, 1]]
+    r += tab[0, a, b]
+    return r
+
+def _factor(train, tab, ligand, nugget):
+    n = len(train)
+    a = np.zeros((n, n)).T
+    for i in range(0, n, 192):
+        a[:, i:i + 192] = _kernel(train[i:i + 192], train, tab, ligand).T
+    j = np.arange(n)
+    a[j, j] += nugget
+    return la.cho_factor(a, lower=True, overwrite_a=True, check_finite=False)
+
+def _residuals(train, tab, ligand, noise, targets):
+    f = _factor(train, tab, ligand, noise)
+    coef = la.cho_solve(f, targets, check_finite=False)
+    t = la.solve_triangular(f[0], np.eye(len(train)).T, lower=True,
+                            overwrite_b=True, check_finite=False)
+    t *= t
+    return coef, t.sum(axis=0)
+
+def _variances(train, targets, coef, diag, weights, scale, center, noise):
+    c = train[:, 0]
+    p = c // 32
+    l = train[:, 1]
+    b = (c // 4) % 8
+    s = c % 4
+    mu = (targets[:, 1] - coef[:, 1] / diag) * scale[1] + center[1]
+    region = np.clip(mu / 10.0, 0.0, 9.0).astype(np.int64)
+    err = ((coef * coef) @ weights) / diag
+    clipped = np.minimum(err, 9.0)
+    avg = max(1.e-6, clipped.mean())
+    profile = np.ones(len(c)) * avg
+    groups = (p, region, l, b, s, l * 4 + s, b * 4 + s, p * 4 + s,
+              (p // 3) * 12 + l)
+    for j, g in enumerate(groups):
+        pseudo = 45.0 if j &lt; 5 else 78.0
+        scaled = clipped / profile
+        ratio = np.zeros(int(g.max()) + 1)
+        for i in range(len(ratio)):
+            use = g == i
+            ratio[i] = (scaled[use].sum() + pseudo) / (use.sum() + pseudo)
+        profile *= ratio[g]
+    nugget = noise[p] * np.clip(profile / avg, 0.30, 3.5) ** 0.9
+    unusual = np.maximum(err / np.maximum(profile, 0.08) - 9.0, 0.0)
+    nugget *= np.minimum(1.0 + 0.1 * unusual, 7.0)
+    v = np.minimum(coef[:, 0] ** 2 / diag, 10.0) / diag
+    variance = np.zeros(15)
+    for i in range(15):
+        use = p == i
+        variance[i] = (v[use].sum() + 18.0 * v.mean()) / (use.sum() + 18.0)
+    correction = np.exp(-variance * scale[0] ** 2 / (2.0 * 53.0 ** 2))
+    return nugget, correction
+
+def fit(X, y):
+    train, ids = _codes(X)
+    targets = np.array([_transform(y), y]).T.copy()
+    center = targets.mean(axis=0)
+    scale = np.maximum(targets.std(axis=0) / 28.0, 1.e-7)
+    targets = (targets - center) / scale
+    weights = np.array([0.65, 0.35])
+    cov, modes, noise = _structure(ids, targets, weights)
+    tab = _tables(cov, modes)
+    coef, diag = _residuals(train, tab, modes[0], noise[train[:, 0] // 32], targets)
+    nugget, correction = _variances(train, targets, coef, diag, weights,
+                                     scale, center, noise)
+    f = _factor(train, tab, modes[0], nugget)
+    alpha = la.cho_solve(f, targets, check_finite=False)
+    learned = (cov, modes, alpha, center, scale, correction)
+    return learned, (), (train,)
+
+def predict(state, X):
+    learned, buffers, examples = state
+    cov, modes, alpha, center, scale, correction = learned
+    train = examples[0]
+    tab = _tables(cov, modes)
+    query, ids = _codes(X)
+    out = np.zeros(len(query))
+    for i in range(0, len(query), 192):
+        x = query[i:i + 192]
+        k = _kernel(x, train, tab, modes[0])
+        mu = (k @ alpha) * scale + center
+        curved = 52.0 + 53.0 * correction[x[:, 0] // 32] * _reverse(mu[:, 0])
+        out[i:i + 192] = 0.65 * curved + 0.35 * mu[:, 1]
+    return np.clip(out, 0.0, 100.0)
+</pre></article>
+<article class="source" data-file="analysis/policy.py" hidden><a href="analysis/policy.py" download>Download policy.py</a><pre>from math import erfc
+import numpy as np
+
+def tendency(role, name):
+    s = str(name)
+    if role in ("electrophile", "halide", "aryl_halide"):
+        if "Br" in s or "I" in s or "bromo" in s.lower() or "iodo" in s.lower():
+            return 1.
+        if "S(" in s and s.count("O") &gt;= 2:
+            return 0.
+        if "Cl" in s or "chloro" in s.lower():
+            return -1.
+    if role in ("nucleophile", "boronate", "organoboron"):
+        if "B(O)O" in s or "OB(O)" in s or "boronic acid" in s.lower():
+            return .8
+        if "[B-" in s and s.count("F") &gt;= 2:
+            return -.6
+    return 0.
+
+def attributes(label):
+    import re
+    s=str(label)
+
+    symbols=re.findall(r'Cl|Br|Li|Na|Cs|Si|Fe|[BCNOPSIFK]|[cnos]',s)
+    n=max(1,len(symbols))
+    counts=lambda chars:sum(x in chars for x in symbols)
+    carb=counts({'C','c'})
+    h=counts({'F','I','Cl','Br'})
+    return np.array([np.log1p(n),np.log1p(carb),s.count('.')+1,
+                     counts({'O','o'})/n, counts({'n','N'})/n, counts({'P'})/n,
+                     h/n,counts({'K','Na','Li','Cs'})/n,counts({'Fe'})/n,
+                     s.count('-')/n,s.count('+')/n,
+                     (s.count('=')+.5*counts({'c','n','o','s'}))/n,
+                     (s.count('(')+s.count(')'))/(2*n),s.count('#')/n,
+                     sum(c.isdigit() for c in s)/n,
+                     max((s.count(key) for key in ('C(C)(C)','C(C)C')),default=0)/n,
+                     float('B(O)O' in s),float('Br' in s),float('Cl' in s),float('I' in s)])
+
+def similarity(labels, early):
+    z = np.stack([attributes(name) for name in labels])
+
+    if early:
+        z = z[:, 3:9]
+    z = z[:, np.ptp(z, axis=0) &gt; 1.e-10]
+    if not z.size:
+        return np.eye(len(labels))
+    z = (z-z.mean(0))/np.maximum(z.std(0), 1.e-9)
+    return np.exp(-np.sqrt(np.square(z[:,None]-z[None]).mean(axis=2)))
+
+def choose(options, history, seed, unavailable=()):
+
+    keys = sorted(options)
+    values = [sorted(set(options[k])) for k in keys]
+    size = np.array([len(v) for v in values])
+    t = len(history)
+    if any(size == 0) or not keys or t &gt;= np.prod(size):
+        raise ValueError("No available condition")
+    grid = np.indices(tuple(size), dtype=np.int32).reshape(len(keys), -1)
+    allow=np.ones(grid.shape[1],bool)
+    for c in unavailable:
+        idx=tuple(v.index(c[k]) for v,k in zip(values,keys))
+        allow[np.ravel_multi_index(idx,size)]=False
+    if t&gt;=allow.sum(): raise ValueError("No legal choice remains")
+    rng = np.random.Generator(np.random.PCG64([seed, t]))
+    if t == 0:
+        win = np.flatnonzero(allow)[rng.integers(allow.sum())]
+    else:
+        obs = np.array([[v.index(p[k]) for k,v in zip(keys,values)] for p,_ in history])
+        used = np.ravel_multi_index(obs.T, size)
+        y = np.array([v for _,v in history], float)
+        z = np.log(35./np.maximum(1.5, 101.5-y))
+        z = (z-z.mean())/max(z.std(), .15)
+        weights = (1./size)/(1./size).mean()
+        prior = np.zeros(grid.shape[1])
+        late = t &gt;= 8
+        density = np.zeros_like(prior)
+        K = np.zeros((t, len(prior)))
+        for k,levels,w,x,h in zip(keys,values,weights,grid,obs.T):
+            role = k.lower().replace("-", "_").replace(" ", "_")
+            a = np.array([tendency(role, v) for v in levels])
+            prior += .6*(a[x]-a.mean())
+            score = (x == h[:,None])
+            if role not in ("electrophile","nucleophile","halide","aryl_halide",
+                            "boronate","organoboron","amine","substrate"):
+                sim = similarity(levels, not late)
+                c = np.sqrt((sim**2).mean(axis=0)) if late else sim.mean(axis=0)
+                density += ((c-c.mean())/max(1.e-5, c.std()))[x]
+                score = .7*score + .3*sim[h[:,None], x]
+            K += w*score
+
+        prior += (.04 if late else .15*((t-10)/9.))*density
+        K = .25+np.exp(.4*(K-weights.sum()))
+        inv = np.linalg.inv(K[:,used]+.06*np.eye(t))
+        diff = prior + (inv@(z-prior[used]))@K - z.max()
+        sd = np.sqrt(np.maximum(1.e-10, 1.25-np.einsum("ij,ij-&gt;j", K, inv@K)))
+        q = diff/sd
+        cdf = .5*np.fromiter(map(erfc, -q/2**.5), float, len(q))
+        score = sd*(np.exp(-.5*q*q)/np.sqrt(2*np.pi)+q*cdf)
+        if not allow[used].all(): raise ValueError("Invalid history")
+        score[~allow] = -np.inf
+        score[used] = -np.inf
+        ties = np.flatnonzero(score &gt;= score.max()-1.e-10)
+        win = ties[rng.integers(len(ties))]
+    return {k:v[int(i)] for k,v,i in zip(keys,values,grid[:,win])}
+</pre></article>
+<article class="source" data-file="programs/suzuki/development/run_1/iteration_02.py" hidden><a href="programs/suzuki/development/run_1/iteration_02.py" download>Download iteration_02.py</a><pre>def _codes(X):
+    a = X[:, 0]
+    b = X[:, 1]
+    h = np.maximum(a - 2, 0)
+    o = np.where(a &lt; 3, a, np.where(b == 3, 0, b + 1))
+    l = X[:, 2]
+    t = X[:, 3]
+    s = X[:, 4]
+    p = h * 3 + o
+    c = (p * 8 + t) * 4 + s
+    return np.array([c, l]).T.copy(), (p * 12 + l) * 32 + t * 4 + s
+
+def _transform(y):
+    r = np.clip((y - 52.0) / 53.0, -0.985, 0.985)
+    u = r / np.sqrt(2.0 + 2.0 * np.sqrt(1.0 - r * r))
+    u = u / np.sqrt(2.0 + 2.0 * np.sqrt(1.0 - u * u))
+    p = u
+    a = u
+    for k in range(1, 11):
+        p = p * u * u * ((2 * k - 1) ** 2 / (2 * k * (2 * k + 1)))
+        a = a + p
+    return 212.0 * a + (y - 52.0 - 53.0 * r) / np.sqrt(1.0 - r * r)
+
+def _reverse(z):
+    u = np.clip(z / 53.0, -1.5707963267948966, 1.5707963267948966)
+    p = u
+    a = u
+    for k in range(1, 11):
+        p = -p * u * u / (2 * k * (2 * k + 1))
+        a = a + p
+    return a
+
+def _split(z):
+    parts = [z.reshape(5, 3, 12, 8, 4, 2)]
+    for j in range(5):
+        low = [p.mean(axis=j, keepdims=True) for p in parts]
+        parts = low + [p - q for p, q in zip(parts, low)]
+    return parts
+
+def _inverse(a):
+    f = la.cho_factor(a.T, lower=True, overwrite_a=True, check_finite=False)
+    return la.cho_solve(f, np.eye(len(a)).T, overwrite_b=True,
+                        check_finite=False)
+
+def _profiles(parts, df, reliability, weights):
+    dims = (5, 3, 12, 8, 4)
+    out = []
+    for j, k in enumerate(dims):
+        prior = (np.eye(k) - 1.0 / k) * (k / (k - 1.0))
+        g = np.zeros((k, k))
+        total = 0.0
+        for i, p in enumerate(parts):
+            if (i // (2 ** j)) % 2:
+                left = 1
+                for t in range(j):
+                    if (i // (2 ** t)) % 2:
+                        left *= dims[t]
+                x = (p * np.sqrt(weights)).reshape(left, k, -1)
+                x = np.array([x[:, t, :].reshape(-1) for t in range(k)])
+                r = x @ x.T
+                w = (df[i] / (k - 1)) ** 0.37 * reliability[i] ** 1.15
+                g += w * k * r / max(1.e-12, (x * x).sum())
+                total += w
+        out.append(0.32 * prior + 0.68 * g / max(total, 1.e-12))
+    return tuple(out)
+
+def _structure(ids, y, weights):
+    dims = (5, 3, 12, 8, 4)
+    strides = (1152, 384, 32, 4, 1)
+    size = 5760
+    grid = np.zeros((size, 2))
+    grid[ids] = y
+    given = _split(grid)
+    absent = np.ones(size, dtype=bool)
+    absent[ids] = False
+    holes = np.arange(size)[absent]
+    m = len(holes)
+    mask = np.zeros((m, m), dtype=np.int64)
+    idx = np.arange(32)
+    table = np.ones((32, 32)) / size
+    for j, k in enumerate(dims):
+        u = (holes // strides[j]) % k
+        mask += (2 ** j) * (u[:, None] == u[None, :])
+        b = (idx // (2 ** j)) % 2
+        table *= 1.0 + b[None, :] * (k * b[:, None] - 2)
+    df = table[31] * size
+    v = np.array([1000., 160., 95., 20., 95., 60., 30., 12.,
+                  9., 8., 8., 2., 10., 4., 3., 1.5,
+                  24., 28., 16., 6., 35., 20., 12., 5.,
+                  8., 5., 4., 2., 6., 4., 3., 0.])
+    noise = 45.0
+    for step in range(4):
+        lam = noise + size * v / df
+        if m:
+            precision = table @ (1.0 / lam)
+            inv = _inverse(precision[mask])
+            rhs = sum(p / a for p, a in zip(given, lam))
+            grid[holes] = -(inv @ rhs.reshape(size, 2)[holes])
+            tr = np.array([inv.T[mask == j].sum() for j in range(32)])
+            info = np.clip(1.0 - (tr @ table) / (df * lam), 1.e-8, 1.0)
+            inv = ()
+        else:
+            info = np.ones(32)
+        parts = _split(grid)
+        energy = np.array([(p.reshape(-1, 2) ** 2).mean(axis=0) @ weights
+                           for p in parts])
+        score = energy * size / (df * lam)
+        reliability = info * (1.0 - noise / lam)
+        r = df / lam
+        noise = max(0.5, noise * (score @ r) / max(info @ r, 1.e-12))
+        stabilizer = 0.6 / df
+        ratio = (score + stabilizer) / (info + stabilizer)
+        v[1:] *= np.clip(ratio[1:], 0.15, 5.0)
+    cov = _profiles(parts, df, reliability, weights)
+    return v, cov, noise
+
+def _tables(v, cov):
+    u = np.arange(480)
+    axes = (u // 96, (u // 32) % 3, (u // 4) % 8, u % 4)
+    products = [np.ones((480, 480))]
+    for a, j in zip(axes, (0, 1, 3, 4)):
+        w = cov[j][a[:, None], a[None, :]]
+        products = products + [p * w for p in products]
+    z = np.zeros((2, 480, 480))
+    for i, p in enumerate(products):
+        j = i % 4 + 8 * (i // 4)
+        z[0] += v[j] * p
+        z[1] += v[j + 4] * p
+    return z
+
+def _kernel(x, train, tab, ligand):
+    a = x[:, 0, None]
+    b = train[None, :, 0]
+    r = tab[1, a, b]
+    r *= ligand[x[:, 1, None], train[None, :, 1]]
+    r += tab[0, a, b]
+    return r
+
+def _factor(train, tab, ligand, nugget):
+    n = len(train)
+    a = np.zeros((n, n)).T
+    for i in range(0, n, 192):
+        a[:, i:i + 192] = _kernel(train[i:i + 192], train, tab, ligand).T
+    j = np.arange(n)
+    a[j, j] += nugget
+    return la.cho_factor(a, lower=True, overwrite_a=True, check_finite=False)
+
+def _residuals(train, tab, ligand, noise, targets):
+    f = _factor(train, tab, ligand, noise)
+    coef = la.cho_solve(f, targets, check_finite=False)
+    t = la.solve_triangular(f[0], np.eye(len(train)).T, lower=True,
+                            overwrite_b=True, check_finite=False)
+    t *= t
+    return coef, t.sum(axis=0)
+
+def _variances(train, targets, coef, diag, weights, scale, center, noise):
+    c = train[:, 0]
+    l = train[:, 1]
+    h = c // 96
+    o = (c // 32) % 3
+    b = (c // 4) % 8
+    s = c % 4
+    mu = (targets[:, 1] - coef[:, 1] / diag) * scale[1] + center[1]
+    region = np.clip(mu / 10.0, 0.0, 9.0).astype(np.int64)
+    err = ((coef * coef) @ weights) / diag
+    clipped = np.minimum(err, 8.0)
+    avg = max(1.e-6, clipped.mean())
+    profile = np.ones(len(c)) * avg
+    groups = (region, h, o, l, b, s, c // 32, l * 4 + s, b * 4 + s,
+              (c // 32) * 4 + s, h * 12 + l)
+    for j, g in enumerate(groups):
+        pseudo = 42.0 if j &lt; 6 else 75.0
+        scaled = clipped / profile
+        ratio = np.zeros(int(g.max()) + 1)
+        for i in range(len(ratio)):
+            use = g == i
+            ratio[i] = (scaled[use].sum() + pseudo) / (use.sum() + pseudo)
+        profile *= ratio[g]
+    nugget = noise * np.clip(profile / avg, 0.28, 3.2) ** 0.9
+    unusual = np.maximum(err / np.maximum(profile, 0.08) - 7.0, 0.0)
+    nugget *= np.minimum(1.0 + 0.16 * unusual, 10.0)
+    variance = np.mean(np.minimum(coef[:, 0] ** 2 / diag, 9.0) / diag)
+    correction = np.exp(-0.9 * variance * scale[0] ** 2 / (2.0 * 53.0 ** 2))
+    return nugget, correction
+
+def fit(X, y):
+    train, ids = _codes(X)
+    targets = np.array([_transform(y), y]).T.copy()
+    center = targets.mean(axis=0)
+    scale = np.maximum(targets.std(axis=0) / 28.0, 1.e-7)
+    targets = (targets - center) / scale
+    weights = np.array([0.72, 0.28])
+    v, cov, noise = _structure(ids, targets, weights)
+    tab = _tables(v, cov)
+    coef, diag = _residuals(train, tab, cov[2], noise, targets)
+    nugget, correction = _variances(train, targets, coef, diag, weights,
+                                     scale, center, noise)
+    f = _factor(train, tab, cov[2], nugget)
+    alpha = la.cho_solve(f, targets, check_finite=False)
+    learned = (v, cov, alpha, center, scale, correction)
+    return learned, (), (train,)
+
+def predict(state, X):
+    learned, buffers, examples = state
+    v, cov, alpha, center, scale, correction = learned
+    train = examples[0]
+    tab = _tables(v, cov)
+    query, ids = _codes(X)
+    out = np.zeros(len(query))
+    for i in range(0, len(query), 192):
+        k = _kernel(query[i:i + 192], train, tab, cov[2])
+        mu = (k @ alpha) * scale + center
+        curved = 52.0 + 53.0 * correction * _reverse(mu[:, 0])
+        out[i:i + 192] = 0.72 * curved + 0.28 * mu[:, 1]
+    return np.clip(out, 0.0, 100.0)
+</pre></article>
+<article class="source" data-file="programs/barrier/initial.py" hidden><a href="programs/barrier/initial.py" download>Download initial.py</a><pre>import numpy as np
+
+def fit(X, y):
+    return float(np.mean(y)), 1, 0
+
+def predict(state, X):
+    return np.full(len(X), state, dtype=float)
+</pre></article>
+<article class="source" data-file="programs/suzuki/initial.py" hidden><a href="programs/suzuki/initial.py" download>Download initial.py</a><pre>def fit(X, y):
+    return (float(y.mean()),), (), ()
+
+def predict(state, X):
+    learned, buffers, examples = state
+    return np.full(len(X), learned[0])
+</pre></article>
+<article class="source" data-file="programs/amination/initial.py" hidden><a href="programs/amination/initial.py" download>Download initial.py</a><pre>import numpy as np
+
+def fit(X, y):
+    return (float(np.mean(y)), (), 0)
+
+def predict(state, X):
+    mean, aux, retained = state
+    return np.full(len(X), mean)
+</pre></article>
+<article class="source" data-file="programs/hydration/initial.py" hidden><a href="programs/hydration/initial.py" download>Download initial.py</a><pre>import numpy as np
+
+def fit(x, y):
+    return float(np.mean(y)), 1, 0
+
+def predict(state, x):
+    return np.full(len(x), state, dtype=float)
+</pre></article>
+<article class="source" data-file="programs/logd/initial.py" hidden><a href="programs/logd/initial.py" download>Download initial.py</a><pre>import numpy as np
+
+def fit(smiles, y):
+    return float(np.mean(y))
+
+def predict(state, smiles):
+    return np.full(len(smiles), state)
+</pre></article>
+<article class="source" data-file="programs/benzene/initial.py" hidden><a href="programs/benzene/initial.py" download>Download initial.py</a><pre>import numpy as np
+
+def fit(X, y):
+    return np.array([y.mean()]), 1, 0
+
+def predict(state, X):
+    return np.full(len(X), state[0])
+</pre></article>
+<article class="source" data-file="programs/modulus/initial.py" hidden><a href="programs/modulus/initial.py" download>Download initial.py</a><pre>import numpy as np
+
+def fit(x, y):
+    return (float(np.mean(y)),), ()
+
+def predict(x, state):
+    p, b = state
+    return np.full(len(x['v']), p[0])
+</pre></article>
+<article class="source" data-file="programs/perovskite/initial.py" hidden><a href="programs/perovskite/initial.py" download>Download initial.py</a><pre>import numpy as np
+
+def fit(X, y):
+    return (float(np.mean(y)), (), 0)
+
+def predict(state, X):
+    params, buffers, retained_rows = state
+    return np.full(len(X), params, dtype=float)
+</pre></article>
+<article class="source" data-file="programs/precursors/initial.py" hidden><a href="programs/precursors/initial.py" download>Download initial.py</a><pre>from collections import Counter
+
+def fit(train):
+    counts = Counter(tuple(sorted(route)) for formula, routes in train for route in routes)
+    mode = min(counts, key=lambda route: (-counts[route], route))
+    return mode, 0, 0
+
+def predict(state, formula):
+    return list(state)
+</pre></article>
+<article class="source" data-file="analysis/reactions.py" hidden><a href="analysis/reactions.py" download>Download reactions.py</a><pre>import argparse
+import csv
+import itertools
+from collections import defaultdict
+from pathlib import Path
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from evaluate import DATA, ROOT, dataset, predict, selected
+import numpy as np
+import selectivity
+
+
+def selectivities():
+    with (DATA / "selectivity.csv").open(encoding="utf-8") as f:
+        rows = list(csv.reader(f))[1:]
+    training = [(i, t, c, float(y)) for split, i, t, c, y in rows if split == "fit"]
+    test = [(i, t, c, float(y)) for split, i, t, c, y in rows if split == "test"]
+    state = selectivity.fit(training)[0]
+    simple = list(state)
+    simple[6] = np.zeros_like(state[6])
+    values = np.array([[y, selectivity.predict(state, i, t, c), selectivity.predict(simple, i, t, c)]
+                       for i, t, c, y in test])
+    pairs = {}
+    for slot, name in enumerate(("imine", "thiol")):
+        groups = defaultdict(list)
+        known = {row[slot] for row in training}
+        for idx, row in enumerate(test):
+            if row[slot] in known:
+                groups[row[1 - slot], row[2]].append(idx)
+        delta = np.array([values[j] - values[i] for group in groups.values()
+                          for i, j in itertools.combinations(group, 2)])
+        pairs[name] = delta[delta[:, 0] != 0]
+    return values, pairs
+
+
+def report():
+    values, pairs = selectivities()
+    print("Complete and reduced expressions")
+    print("MAE", *np.abs(values[:, 1:] - values[:, :1]).mean(0).round(6), "kcal/mol")
+    for reagent, changes in pairs.items():
+        correct = (changes[:, 1:] * changes[:, :1] &gt; 0).sum(0)
+        print(reagent, *(f"{i}/{len(changes)}" for i in correct))
+
+
+def choices(menus, measured, predicted):
+    result = {}
+    for axis in ("base", "ligand"):
+        groups = defaultdict(list)
+        for menu in menus:
+            if menu["axis"] != axis:
+                continue
+            rows = list(map(int, menu["rows"].split()))
+            labels = menu["levels"].split("|")
+            best = max(measured[rows])
+            chosen = min(range(len(rows)), key=lambda j: (-predicted[rows[j]], labels[j]))
+            reference = labels.index(menu["reference"])
+            groups[menu["pair"]].append([best - measured[rows[chosen]], best - measured[rows[reference]]])
+        means = [np.mean(v, axis=0) for v in groups.values()]
+        result[axis] = (sum(map(len, groups.values())), *np.mean(means, axis=0))
+    return result
+
+
+def suzuki(revisions=False):
+    x, y, q, measured = dataset("suzuki")
+    with (DATA / "menus.csv").open(encoding="utf-8") as f:
+        menus = list(csv.DictReader(f))
+
+    def score(path):
+        return choices(menus, measured, predict("suzuki", path, (x, y, q)))
+
+    if not revisions:
+        scores = [score(selected("suzuki", "augmented", i)) for i in range(1, 5)]
+        for axis in ("base", "ligand"):
+            count, _, ref = scores[0][axis]
+            hl = np.mean([s[axis][1] for s in scores])
+            print(axis, count, f"HL {hl:.4f} Yield-BERT {ref:.4f}", f"reduction {100 * (1 - hl / ref):.2f}%")
+        return
+
+    folder = ROOT / "programs" / "suzuki"
+    initial = score(folder / "initial.py")
+    runs = []
+    for i, (last, count) in enumerate(((12, 5), (12, 5), (10, 5), (11, 7)), 1):
+        directory = folder / "development" / f"run_{i}"
+        if len(list(directory.glob("iteration_*.py"))) != count:
+            raise ValueError(f"Incomplete set of programs for run {i}")
+        current = initial
+        run = []
+        for step in range(1, 13):
+            path = directory / f"iteration_{step:02d}.py"
+            if step == last:
+                current = score(selected("suzuki", "augmented", i))
+            elif path.is_file():
+                current = score(path)
+            run.append(current)
+        runs.append(run)
+
+    print("Choice  Iteration  Mean  Minimum  Maximum  Yield-BERT")
+    for axis in ("base", "ligand"):
+        for step, scores in enumerate(zip(*runs), 1):
+            values = [s[axis][1] for s in scores]
+            print(axis, step, f"{np.mean(values):.8f} {min(values):.8f} {max(values):.8f} {scores[0][axis][2]:.8f}")
+
+
+if __name__ == "__main__":
+    p = argparse.ArgumentParser()
+    mode = p.add_mutually_exclusive_group()
+    mode.add_argument("--suzuki", action="store_true")
+    mode.add_argument("--revisions", action="store_true")
+    args = p.parse_args()
+    if args.revisions:
+        suzuki(True)
+    else:
+        report()
+        if args.suzuki:
+            suzuki()
+</pre></article>
+<article class="source" data-file="analysis/chemistry.py" hidden><a href="analysis/chemistry.py" download>Download chemistry.py</a><pre>import argparse
+import csv
+from itertools import combinations
+from pathlib import Path
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from evaluate import DATA, ROOT, dataset, predict, selected
+import numpy as np
+from benzene_energy import ring
+from geometry import geometry, sign, project
+import selectivity
+
+
+def exchanges(x, column, old, new):
+    fixed = np.delete(x, column, axis=1)
+    lookup = {tuple(row): j for j, row in enumerate(fixed) if x[j, column] == new}
+    for i, row in enumerate(fixed):
+        if x[i, column] == old and tuple(row) in lookup:
+            yield i, lookup[tuple(row)]
+
+
+def barriers():
+    x, y, q, truth = dataset("barrier")
+    estimates = [predict("barrier", selected("barrier", "augmented", k), (x, y, q)) for k in range(1, 5)]
+    values = np.column_stack([truth] + estimates)
+    for col, labels in [(4, ["F", "Cl", "Br"]), (5, ["H", "F", "Cl", "Br"])]:
+        for i, j in combinations(range(len(labels)), 2):
+            changes = np.array([values[b] - values[a] for a, b in exchanges(q, col, i, j)])
+            yield col, labels[i], labels[j], changes
+
+
+def preference():
+    with (DATA / "selectivity.csv").open(encoding="utf-8") as f:
+        rows = list(csv.reader(f))[1:]
+    training = [(i, t, c, float(v)) for group, i, t, c, v in rows if group == "fit"]
+    state = selectivity.fit(training)[0]
+    reduced = list(state)
+    reduced[6] = np.zeros_like(state[6])
+    actual = {(i, t, c): float(v) for _, i, t, c, v in rows}
+    catalysts = list(dict.fromkeys(c for group, i, t, c, v in rows if group == "test"))
+    imines = ("O=C(N=Cc1ccc(C(F)(F)F)cc1)c1ccccc1", "O=C(N=Cc1ccccc1)c1ccccc1")
+    thiols = ("CCS", "COc1ccc(S)cc1", "SC1CCCCC1", "Sc1ccccc1", "Cc1ccccc1S")
+    for k, t in enumerate(thiols, 1):
+        left, right = [(i, t, catalysts[4]) for i in imines]
+        delta = actual[right] - actual[left]
+        full, simple = [selectivity.predict(s, *right) - selectivity.predict(s, *left) for s in (state, reduced)]
+        yield k, delta, full, simple
+
+
+def force_signs(path, first=False):
+    with np.load(path, allow_pickle=False) as f:
+        z, r, force = f["z"].ravel(), f["R"], f["F"]
+    if r.shape != (627983, 12, 3) or force.shape != r.shape:
+        raise ValueError("Expected the MD17 benzene 2017 trajectory")
+    ids = np.sort(np.random.default_rng(42).permutation(len(r))[2000:])
+    total = opposite = corrected = local = 0
+    for start in range(0, len(ids), 2048):
+        sel = ids[start:start + 2048]
+        coords = r[sel]
+        c, h = ring(z, coords)
+        attached = np.argmin(np.sum((h[:, :, None] - coords[:, None]) ** 2, axis=-1), axis=-1)
+        vectors = force[sel[:, None], attached]
+        g = geometry(c, h)
+        truth = sign(project(vectors, g["n"]))
+        disagree = g["disagree"] &amp; (truth != 0)
+        if first and disagree.any():
+            i, j = np.argwhere(disagree)[0]
+            return (sel[i] + 1, attached[i, j] + 1, g["f"][i, j], g["dt"][i, j],
+                    g["pred"]["tilt"][i, j], g["pred"]["third"][i, j], truth[i, j])
+        total += int((truth != 0).sum())
+        opposite += int(disagree.sum())
+        corrected += int(((g["pred"]["third"] == truth) &amp; disagree).sum())
+        local += int(((g["pred"]["tilt"] == truth) &amp; disagree).sum())
+    return total, opposite, local, corrected
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("task", choices=("barrier", "selectivity", "benzene", "site"))
+    parser.add_argument("--md17", type=Path, default=DATA / "md17_benzene2017.npz")
+    args = parser.parse_args()
+    if args.task == "barrier":
+        print("Group   exchange   pairs   median change   mean of four predicted medians (kcal/mol)")
+        for col, old, new, change in barriers():
+            med = np.median(change, axis=0)
+            group = "Leaving" if col == 4 else "Incoming"
+            print(f"{group}   {old} to {new}   {len(change)}   {med[0]:.3f}   {med[1:].mean():.3f}")
+    elif args.task == "selectivity":
+        print("I4 minus I2, catalyst 5   measured   complete   reduced (kcal/mol)")
+        for k, delta, full, simple in preference():
+            print(f"T{k}   {delta:.4f}   {full:.4f}   {simple:.4f}")
+    elif args.task == "site":
+        frame, atom, h, d, local, third, target = force_signs(args.md17, first=True)
+        print(f"Frame {frame}   atom {atom}   h {h:.6f} rad   D {d:.6f}")
+        print(f"Local {local:+.0f}   one-third {third:+.0f}   reference {target:+.0f}")
+    else:
+        total, opposite, local, third = force_signs(args.md17)
+        print(f"{opposite} opposite predictions among {total} C-H sites")
+        print(f"Local inclination {local} ({100 * local / opposite:.2f}%)")
+        print(f"One-third rule {third} ({100 * third / opposite:.2f}%)")
+
+
+if __name__ == "__main__":
+    main()
+</pre></article>
+<article class="source" data-file="analysis/balance.py" hidden><a href="analysis/balance.py" download>Download balance.py</a><pre>from collections import Counter
+from fractions import Fraction as F
+import re
+import inorganic as p
+
+def atoms(formula):
+
+    stack = [Counter()]
+    end = 0
+    for m in re.finditer(r'([A-Z][a-z]?|[()])(\d+(?:\.\d+)?|\.\d+)?', formula):
+        if m.start() != end:
+            raise ValueError(formula)
+        token, digits = m.groups()
+        end = m.end()
+        count = F(digits or 1)
+        if token == '(':
+            if digits:
+                raise ValueError(formula)
+            stack.append(Counter())
+        elif token == ')':
+            if len(stack) &lt; 2:
+                raise ValueError(formula)
+            for atom, number in stack.pop().items():
+                stack[-1][atom] += count * number
+        else:
+            stack[-1][token] += count
+    if len(stack) != 1 or end != len(formula) or not formula:
+        raise ValueError(formula)
+    return stack[0]
+
+def allocate(s, a, n):
+
+    s, a, n = map(F, (s, a, n))
+    lower, upper = max(F(0), 3 * (n - a) / 4), min(s, 3 * n / 4)
+    if lower &gt; upper:
+        return []
+    ends = []
+    for x in sorted({lower, upper}):
+        y = n - 4 * x / 3
+        masses = {'SiO2': s-x, 'Si3N4': x/3, 'Al2O3': (a-y)/2, 'AlN': y}
+        assert min(masses.values()) &gt;= 0
+        ends.append({k: v for k, v in masses.items() if v})
+    size = min(map(len, ends))
+    return [d for d in ends if len(d) == size]
+
+def oxygen_residual(qty, background, allocation):
+
+    oxygen = 2 * allocation.get('SiO2', 0) + 3 * allocation.get('Al2O3', 0)
+    if len(set(background.values())) != len(background):
+        return None
+    for e, formula in background.items():
+        at = atoms(formula)
+        if set(at) not in ({e, 'O'}, {e, 'C', 'O'}) or e in {'C', 'O'}:
+            return None
+        if at['C'] and 3 * at['C'] != at['O']:
+            return None
+        oxygen += qty[e] * (at['O'] - 2 * at['C']) / at[e]
+    return oxygen - qty['O']
+
+def compete(state, formula):
+
+    t = p.elements(formula)
+    assert {'Si', 'O', 'N'} &lt;= t and state['flags'] == p.FINAL
+    try:
+        base = p.sources(dict(state, flags='OHXDV'), formula, t)
+    except KeyError:
+        return [], "missing", None
+    background = {e: f for e, f in base.items() if e not in ('Si', 'Al', 'N')}
+    fixed = set(background.values())
+    if any(p.elements(f) &amp; {'Si', 'Al', 'N'} for f in fixed):
+        return [], 'background_conflict', None
+    if not (t - {'Si', 'O', 'Al', 'N'} &lt;= set().union(*(p.elements(f) for f in fixed))):
+        return [], "missing", None
+    b = atoms(formula)
+    choices = allocate(b['Si'], b['Al'], b['N'])
+    if not choices:
+        return [], 'infeasible', None
+    residual = oxygen_residual(b, background, choices[0])
+    assert all(oxygen_residual(b, background, c) == residual for c in choices)
+    answers = [(sorted(fixed | c.keys()), c) for c in choices]
+    return answers, ('tie' if len(answers) &gt; 1 else 'unique'), residual
+</pre></article>
+<article class="source" data-file="analysis/base_preference.py" hidden><a href="analysis/base_preference.py" download>Download base_preference.py</a><pre>from itertools import product
+import numpy as np
+from policy import similarity, tendency
+from search import screen, campaign
+
+
+def means(options, history, queries):
+    keys = sorted(options)
+    n = len(history)
+    late = n &gt;= 8
+    points = [q for q, _ in history] + queries
+    y = np.array([v for _, v in history])
+    z = np.log(35 / np.maximum(1.5, 101.5 - y))
+    z = (z - z.mean()) / max(z.std(), 0.15)
+    weight = np.array([1 / len(options[k]) for k in keys])
+    weight /= weight.mean()
+    prior = np.zeros(len(points))
+    kernel = np.zeros((n, len(points)))
+    for k, w in zip(keys, weight):
+        levels = sorted(options[k])
+        x = np.array([levels.index(q[k]) for q in points])
+        observed = x[:n, None]
+        role = np.array([tendency(k, v) for v in levels])
+        prior += 0.6 * (role[x] - role.mean())
+        score = x == observed
+        if k != "aryl_halide":
+            sim = similarity(levels, not late)
+            c = np.sqrt((sim**2).mean(0)) if late else sim.mean(0)
+            prior += (
+                (0.04 if late else 0.15 * (n - 10) / 9) * (c[x] - c.mean()) / max(1e-5, c.std())
+            )
+            score = 0.7 * score + 0.3 * sim[observed, x]
+        kernel += w * score
+    kernel = 0.25 + np.exp(0.4 * (kernel - weight.sum()))
+    weights = np.linalg.solve(kernel[:, :n] + 0.06 * np.eye(n), z - prior[:n])
+    return prior[n:] + weights @ kernel[:, n:]
+
+
+def choices():
+    domain = screen()
+    keys, options, values, _ = domain
+    history = campaign(0, domain)
+    bases = ("MTBD", "P2Et", "BTMG")
+    halides = ("2-bromopyridine", "3-bromopyridine")
+    assays = list(product(halides, sorted(options["additive"])))
+    grid = [
+        dict(aryl_halide=h, additive=a, base=b, ligand="t-BuXPhos")
+        for h, a in assays
+        for b in bases
+    ]
+    observed = np.array([values[tuple(q[k] for k in keys)] for q in grid]).reshape(-1, 3)
+    traces, ranks = [], []
+    for j in range(1, len(history) + 1):
+        scores = means(options, history[:j], grid).reshape(-1, 3)
+        ranks.append(np.bincount(scores.argmax(1), minlength=len(bases)))
+        change = scores[:, 0] - scores[:, 1:].max(1)
+        traces.append([change.min(), np.median(change), change.max()])
+    return np.array(traces), assays, observed, ranks
+
+
+def main():
+    trace, assays, observed, ranks = choices()
+    print("Observations   minimum   median   maximum   MTBD first   P2Et first   BTMG first")
+    for j, row in enumerate(trace, 1):
+        print(j, *(f"{v:.4f}" for v in row), *ranks[j - 1])
+    for h in ("2-bromopyridine", "3-bromopyridine"):
+        ix = [i for i, (halide, _) in enumerate(assays) if halide == h]
+        favoured = (observed[ix, 0] &gt; observed[ix, 1]).sum()
+        print(f"{h}   higher yield with MTBD than P2Et in {favoured}/{len(ix)} pairs")
+
+
+if __name__ == "__main__":
+    main()
+</pre></article>
+</dialog>
+<script>
+const el = id => document.getElementById(id)
+function signed(n) {return (n < 0 ? "−" : n > 0 ? "+" : "") + Math.abs(n/1000000).toFixed(6)}
+function force(x) {return x < 0 ? "Positive" : x > 0 ? "Negative" : "Zero"}
+function draw(){
+  const h = Number(el("h").value), d = Number(el("d").value)
+  for(const [id,v] of [["h",h],["d",d]]){
+    el(id+"v").textContent = signed(v)
+    el(id).setAttribute("aria-valuetext",signed(v))
+  }
+  el("local").textContent = force(h)
+  el("third").textContent = force(3*h+d)
+  const x = 243.5+h*.001815, y = 118-d*.00035
+  el("point").setAttribute("cx",x)
+  el("point").setAttribute("cy",y)
+  el("guide").setAttribute("d","M62 "+y+" H"+x+" V223")
+}
+for(const name of ["h","d"]) el(name).addEventListener("input",draw)
+el("reset").onclick = () => {el("h").value=722; el("d").value=-179994; draw()}
+draw()
+const examples = [
+  [el("cmd").textContent,el("expected").textContent],
+  ["python xyz.py examples/benzene.xyz","Expected energy of −146524.071772 kcal/mol. The --forces option returns each atomic force."],
+  ["python cpu.py examples/benzene.xyz","Median CPU and wall time per geometry in microseconds, measured over seven repeats."],
+  ["python evaluate.py barrier --run 1","Expected test MAE of 1.72028204 kcal/mol for the first augmented HL program."]
+]
+const tabs = document.querySelectorAll(".tabs button")
+tabs.forEach((button,i) => button.onclick = () => {
+  tabs.forEach(b => b.setAttribute("aria-pressed",String(b===button)))
+  el("cmd").textContent = examples[i][0]
+  el("expected").textContent = examples[i][1]
+  el("copy").textContent = "Copy"
+})
+el("copy").onclick = async () => {
+  try{
+    await navigator.clipboard.writeText(el("cmd").textContent)
+    el("copy").textContent = "Copied"
+  }catch{
+    const range=document.createRange()
+    range.selectNodeContents(el("cmd"))
+    const selection=window.getSelection()
+    selection.removeAllRanges()
+    selection.addRange(range)
+    el("copy").textContent="Selected"
+  }
+  window.setTimeout(()=>{el("copy").textContent="Copy"},1600)
+}
+const rules=Array.from(document.querySelectorAll('[role=tab]'))
+function showRule(n){
+  rules.forEach((b,i)=>{
+    const selected=i===n
+    b.setAttribute("aria-selected",String(selected))
+    b.tabIndex=selected?0:-1
+    el(b.getAttribute("aria-controls")).hidden=!selected
+  })
+}
+rules.forEach((b,i)=>{
+  b.onclick=()=>showRule(i)
+  b.onkeydown=e=>{
+    const n=rules.length
+    const j={ArrowLeft:(i+n-1)%n,ArrowRight:(i+1)%n,Home:0,End:n-1}[e.key]
+    if(j===undefined)return
+    e.preventDefault()
+    showRule(j)
+    rules[j].focus()
+  }
+})
+
+const panel=document.querySelector("dialog")
+panel.querySelectorAll("table").forEach(table=>{
+  const headings=Array.from(table.querySelectorAll("th"),th=>th.textContent)
+  table.querySelectorAll("tbody tr").forEach(row=>{
+    Array.from(row.cells).forEach((cell,i)=>cell.dataset.label=headings[i])
+  })
+})
+document.addEventListener("click",e=>{
+  const link=e.target.closest("a")
+  if(link && !link.hasAttribute('download') && !e.metaKey && !e.ctrlKey){
+    const file=link.getAttribute("href")
+    const articles=Array.from(panel.querySelectorAll("article"))
+    const target=articles.find(a=>a.dataset.file===file)
+    if(!target) return
+    e.preventDefault()
+    articles.forEach(a=>a.hidden=a!==target)
+    el("title").textContent=({"README.md":"Installation","goals.md":"Task goals","evaluation.md":"Reproducing the results","requirements.txt":"Python packages","LICENSE":"MIT License"})[file] || file.split("/").pop()
+    if(!panel.open) panel.showModal()
+    panel.scrollTop=0
+    el("close").focus({preventScroll:true})
+  }
+})
+el("close").onclick=()=>panel.close()
+panel.onclick=e=>{if(e.target===panel) panel.close()}
+</script>
+</body>
+</html>
