@@ -1,7 +1,7 @@
 Evaluation
 ==========
 
-The XYZ example and the S<sub>N</sub>2 benchmark are included. For the other tabulated inputs, place the companion archive `HL_inputs.zip` next to `evaluate.py` and run the first command below. The archive adds the prepared partitions, molecular counts, reference predictions and losses under `data/`.
+The two benzene examples, the coupling predictor and the S<sub>N</sub>2 benchmark are included. For the other tabulated inputs, place the companion archive `HL_inputs.zip` next to `evaluate.py` and run the first command below. The archive adds the prepared partitions, molecular counts, reference predictions and losses under `data/`.
 
 ~~~sh
 python -m zipfile -e HL_inputs.zip .
@@ -27,6 +27,20 @@ Benchmarks
 | `precursors` | [SynthGPT](https://github.com/jschrier/SynthGPT), random_cv1 | Fine-tuned GPT-3.5 |
 
 `results.py` averages the four test losses within each task, divides by its reference loss and averages over the nine tasks. The resulting relative losses are 0.7082 for HL and 0.6430 for augmented HL. It also summarizes the ten paired feedback comparisons, including [amination success](https://github.com/schwallergroup/bh-hte-ood), and the four MD17 energy comparisons. Reference losses are supplied as numerical inputs.
+
+Base selection for Suzuki–Miyaura coupling
+-----------------------------------------
+
+~~~sh
+python predict.py
+python predict.py Et3N
+~~~
+
+The reaction pairs a quinolinyl triflate with a boronic ester in the presence of Pd(OAc)₂ and PCy₃ in THF and water. The four held-out bases are CsF, Et₃N, K₃PO₄ and NaOH. For each base, `predict(base)` returns the product UV peak areas predicted at iterations 2 and 4, in that order. Both values are percentages.
+
+With the substrates, ligand and solvent fixed, each fitted kernel is linear in the base similarity. [coupling.py](analysis/coupling.py) sums the fitted contributions by base and retains the original response transformation. The [coefficients](examples/suzuki_1c_2b.npz) contain no measured test areas.
+
+With the companion inputs installed, run `python analysis/coupling.py` to refit both complete programs, compare all eight predictions and print the measured areas. Add `--save` to regenerate the coefficients.
 
 Program revisions
 -----------------

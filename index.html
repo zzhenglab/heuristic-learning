@@ -105,17 +105,32 @@ footer{flex-wrap:wrap;gap:6px}
 }
 
 main>h1{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap;margin:0}
-.banner{margin:24px 0;display:block}
+.paircover{margin:24px 0}
+.banner{display:block}
+.banner:hover,.banner:focus-visible{outline:2px solid var(--blue);outline-offset:1px;position:relative;z-index:1}
+.half{width:100%;aspect-ratio:1120/306;display:block;overflow:hidden}
+.half img{width:100%;height:auto;display:block}
+.organic .half img{transform:translateY(-50%)}
+.menupick{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:12px 0 14px;color:var(--dim);font-size:14px}
+.menupick[hidden]{display:none}
+.menupick select{font:inherit;padding:6px 12px;border:1px solid var(--rule);border-radius:4px;background:white;color:var(--ink)}
+.menupick a{margin-left:auto}
+
 .banner:hover{text-decoration:none}
-.banner>img{display:block;width:100%;height:auto}
+
 .banner-small{display:none}
 dialog img{display:block;max-width:100%;height:auto}
 .labelnote{font-size:14px;color:var(--dim);margin:6px 0 0}
 .tabs{flex-wrap:wrap;gap:0 18px}
 .tabrow{gap:10px}
 @media(max-width:800px){
-  .banner>img{display:none}
-  .banner{color:var(--ink);margin:18px 0}
+  .half{display:none}
+  .banner{color:var(--ink)}
+  .paircover{margin:18px 0}
+  .organic{border-top:1px solid var(--rule)}
+  .banner-small .reactionpic{aspect-ratio:641/298;max-width:580px}
+  .organic .reactionpic img{width:174.73%;left:-1.88%;top:-103.36%}
+  .organic .pypic img{top:-112.77%}
   .banner-small{display:flex;flex-direction:column;align-items:center;gap:12px;background:linear-gradient(115deg,rgb(235,245,252),white);padding:18px 14px 14px}
   .banner-small strong{font:600 clamp(26px,7.6vw,38px)/1.1 Arial,sans-serif;letter-spacing:-1.2px}
   .banner-small strong span{color:var(--blue)}
@@ -131,7 +146,10 @@ dialog img{display:block;max-width:100%;height:auto}
   .tabrow>button{padding-top:9px}
 }
 @media(max-width:420px){
-  .tabs{gap:0 11px}
+  .tabs{gap:0 10px}
+  .tabrow{gap:6px;align-items:center;flex-wrap:wrap}
+  .tabrow>button{margin-left:auto}
+  .organic .banner-small{padding-left:4px;padding-right:4px}
   .tabs button,.tabrow>button{font-size:12.5px}
 }
 </style>
@@ -151,8 +169,9 @@ Chemistry with AI agents
 </header>
 <main>
 <h1>Heuristic learning in chemistry with AI agents</h1>
+<div class="paircover">
 <a class="banner" href="force.py" aria-label="Open force.py for the benzene example">
-<img src="docs/cover.svg" width="1120" height="306" alt="Heuristic learning. The one-third correction predicts the positive C–H force sign at atom 8 in benzene frame 62.">
+<span class="half"><img src="docs/cover.svg" width="1120" height="612" alt="Heuristic learning. The one-third correction predicts the positive C–H force sign at atom 8 in benzene frame 62."></span>
 <div class="banner-small" aria-hidden="true">
 <strong>Heuristic <span>learning</span></strong>
 <p>AI agents refine chemical rules using prediction errors.</p>
@@ -160,6 +179,14 @@ Chemistry with AI agents
 <picture class="pypic"><img src="docs/cover.svg" alt=""></picture>
 </div>
 </a>
+<a class="banner organic" href="predict.py" aria-label="Open predict.py for Suzuki–Miyaura coupling">
+<span class="half"><img src="docs/cover.svg" width="1120" height="612" alt="The preferred base changes from triethylamine to caesium fluoride between iterations 2 and 4."></span>
+<div class="banner-small" aria-hidden="true">
+<picture class="reactionpic"><img src="docs/cover.svg" alt=""></picture>
+<picture class="pypic"><img src="docs/cover.svg" alt=""></picture>
+</div>
+</a>
+</div>
 <section>
 <div class="heading"><h2>Direction of the aromatic <span style="white-space:nowrap">C–H</span> force</h2><button type="button" id="reset">Reset</button></div>
 <p class="kicker">Move the sliders to compare the two rules. The shaded regions mark opposite predictions. Reset restores the geometry in <a href="force.py">force.py</a>.</p>
@@ -202,11 +229,23 @@ Chemistry with AI agents
 <div class="tabrow">
 <div class="tabs" aria-label="Example commands" role="group">
 <button type="button" aria-pressed="true">Force sign</button>
+<button type="button" aria-pressed="false">Suzuki</button>
 <button type="button" aria-pressed="false">Energy</button>
 <button type="button" aria-pressed="false">CPU time</button>
 <button type="button" aria-pressed="false">Barrier MAE</button>
 </div>
 <button type="button" id="copy">Copy</button>
+</div>
+<div class="menupick" id="menupick" hidden>
+<label for="base">Base</label>
+<select id="base">
+<option value="">All four bases</option>
+<option value="Et3N">Et₃N</option>
+<option value="CsF">CsF</option>
+<option value="NaOH">NaOH</option>
+<option value="K3PO4">K₃PO₄</option>
+</select>
+<a href="predict.py">Open predict.py →</a>
 </div>
 <pre id="cmd">python force.py</pre>
 <p class="meta" id="expected" aria-live="polite">Frame 62, atom 8. The local rule gives −1 and the one-third rule gives +1.</p>
@@ -268,10 +307,12 @@ l = X[:, 2]
 <article data-file="README.md" hidden>
 <h1>Heuristic learning in chemistry with AI agents</h1>
 <p>An AI agent proposes a Python rule, receives its prediction error and revises the rule. For each of nine chemical problems, <a href="goals.md">programs</a> contains the common starting rule and four selected programs each for HL and augmented HL. The selected programs run on a CPU.</p>
-<p>The benzene example needs only NumPy.</p>
+<p>Both examples run with NumPy alone.</p>
 <pre><code class="language-sh">python force.py
+python predict.py
 </code></pre>
-<p>For hydrogen 8 in <a href="examples/benzene_62.xyz">frame 62</a> of MD17 benzene, <a href="force.py">force.py</a> gives a force sign of −1 from the C–H inclination alone. Adding one third of the difference between neighbouring twists gives +1, in agreement with the reference force projected onto the local ring normal.</p>
+<p><strong>Benzene.</strong> For hydrogen 8 in <a href="examples/benzene_62.xyz">frame 62</a> of MD17 benzene, <a href="force.py">force.py</a> gives a force sign of −1 from the C–H inclination alone. Adding one third of the difference between neighbouring twists gives +1, in agreement with the reference force projected onto the local ring normal.</p>
+<p><strong>Suzuki–Miyaura coupling.</strong> For aryl triflate 1c and boronic ester 2b, <a href="predict.py">predict.py</a> ranks four bases by predicted product UV peak area. Iteration 2 favours Et₃N and iteration 4 favours CsF. The measured areas were 73.27% and 95.00%, respectively. Run <code>python predict.py CsF</code> for the two predictions for CsF.</p>
 <h2>Installation</h2>
 <p>Tested with CPython 3.8.10 on Windows 11 x64, AMD Ryzen 7 5800H and 16 GB RAM. Installation took about three minutes.</p>
 <pre><code class="language-powershell">py -3.8 -m venv .venv
@@ -290,7 +331,7 @@ python cpu.py examples/benzene.xyz
 python evaluate.py barrier --run 1
 </code></pre>
 <p>The first command returns <code>Development MAE 10.52615220</code>. The second fits the first selected augmented HL program and returns <code>barrier augmented 1 MAE 1.72028204</code> in about seven seconds. Both errors are in kcal/mol.</p>
-<p>Run <code>python test_examples.py</code> to check the energy, force signs, forces, orientation and scoring examples.</p>
+<p>Run <code>python test_examples.py</code> to check the benzene, coupling and scoring examples.</p>
 <h2>Chemical rules</h2>
 <div class="wide"><table>
 <thead>
@@ -408,7 +449,7 @@ python select_rule.py barrier programs/barrier/initial.py programs/barrier/hl_1.
 </article>
 <article data-file="evaluation.md" hidden>
 <h1>Evaluation</h1>
-<p>The XYZ example and the S<sub>N</sub>2 benchmark are included. For the other tabulated inputs, place the companion archive <code>HL_inputs.zip</code> next to <code>evaluate.py</code> and run the first command below. The archive adds the prepared partitions, molecular counts, reference predictions and losses under <code>data/</code>.</p>
+<p>The two benzene examples, the coupling predictor and the S<sub>N</sub>2 benchmark are included. For the other tabulated inputs, place the companion archive <code>HL_inputs.zip</code> next to <code>evaluate.py</code> and run the first command below. The archive adds the prepared partitions, molecular counts, reference predictions and losses under <code>data/</code>.</p>
 <pre><code class="language-sh">python -m zipfile -e HL_inputs.zip .
 python evaluate.py suzuki --arm both
 python results.py
@@ -470,6 +511,13 @@ python results.py
 </tr>
 </tbody></table></div>
 <p><code>results.py</code> averages the four test losses within each task, divides by its reference loss and averages over the nine tasks. The resulting relative losses are 0.7082 for HL and 0.6430 for augmented HL. It also summarizes the ten paired feedback comparisons, including <a href="https://github.com/schwallergroup/bh-hte-ood">amination success</a>, and the four MD17 energy comparisons. Reference losses are supplied as numerical inputs.</p>
+<h2>Base selection for Suzuki–Miyaura coupling</h2>
+<pre><code class="language-sh">python predict.py
+python predict.py Et3N
+</code></pre>
+<p>The reaction pairs a quinolinyl triflate with a boronic ester in the presence of Pd(OAc)₂ and PCy₃ in THF and water. The four held-out bases are CsF, Et₃N, K₃PO₄ and NaOH. For each base, <code>predict(base)</code> returns the product UV peak areas predicted at iterations 2 and 4, in that order. Both values are percentages.</p>
+<p>With the substrates, ligand and solvent fixed, each fitted kernel is linear in the base similarity. <a href="analysis/coupling.py">coupling.py</a> sums the fitted contributions by base and retains the original response transformation. The <a href="examples/suzuki_1c_2b.npz">coefficients</a> contain no measured test areas.</p>
+<p>With the companion inputs installed, run <code>python analysis/coupling.py</code> to refit both complete programs, compare all eight predictions and print the measured areas. Add <code>--save</code> to regenerate the coefficients.</p>
 <h2>Program revisions</h2>
 <pre><code class="language-sh">python analysis/revisions.py selectivity
 python analysis/revisions.py precursors
@@ -641,6 +689,48 @@ def main():
     print("Atom    h (rad)           D    Local    Corrected")
     for hi, di, a, b in zip(h, D, local, corrected):
         print(f"{args.atom:4d} {hi:10.6f} {di:11.6f} {a:+8d} {b:+12d}")
+
+
+if __name__ == "__main__":
+    main()
+</pre></article>
+<article class="source" data-file="predict.py" hidden><a href="predict.py" download>Download predict.py</a><pre>import argparse
+from pathlib import Path
+
+import numpy as np
+
+
+MODEL = Path(__file__).resolve().parent / "examples" / "suzuki_1c_2b.npz"
+BASES = ("CsF", "Et3N", "K3PO4", "NaOH")
+STEPS = (2, 4)
+
+
+def predict(base):
+    if base not in BASES:
+        raise ValueError("Choose CsF, Et3N, K3PO4 or NaOH")
+    with np.load(MODEL, allow_pickle=False) as fit:
+        similarity = fit["similarity"][:, BASES.index(base)]
+        mu = fit["intercept"] + np.einsum("ij,ijk-&gt;ik", similarity, fit["weights"])
+        angle = np.clip(mu[:, 0] / 53.0, -np.pi / 2, np.pi / 2)
+        curved = 52.0 + 53.0 * fit["correction"] * np.sin(angle)
+        area = fit["mix"] * curved + (1 - fit["mix"]) * mu[:, 1]
+    return tuple(map(float, np.clip(area, 0, 100)))
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Predict product UV peak area for 1c–2b with PCy3 in THF.")
+    parser.add_argument("base", nargs="?", choices=BASES)
+    args = parser.parse_args()
+    scores = {base: predict(base) for base in BASES}
+    print("Product UV peak area (%)")
+    print("Base       Iteration 2   Iteration 4")
+    for base, (early, late) in scores.items():
+        if args.base is None or base == args.base:
+            print(f"{base:&lt;9}{early:13.2f}{late:14.2f}")
+    if args.base is None:
+        for i, step in enumerate(STEPS):
+            best = max(scores, key=lambda b: scores[b][i])
+            print(f"Iteration {step} selects {best}")
 
 
 if __name__ == "__main__":
@@ -2166,6 +2256,80 @@ def fit(train):
 def predict(state, formula):
     return list(state)
 </pre></article>
+<article class="source" data-file="analysis/coupling.py" hidden><a href="analysis/coupling.py" download>Download coupling.py</a><pre>import argparse
+from pathlib import Path
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from evaluate import dataset, program, read
+from predict import BASES, MODEL, STEPS, predict
+from revisions import version
+import numpy as np
+
+
+def base_model(rule, state, step, conditions):
+    learned, _, (train,) = state
+    variance, modes, alpha, center, scale, correction = learned
+    ligand_axis, base_axis = (2, 3) if step == 2 else (0, 1)
+    query, _ = rule["_codes"](conditions)
+    bases = (query[:, 0] // 4) % 8
+    pair = query[0, 0] // 32
+
+    def kernel(value):
+        factors = list(modes)
+        factors[base_axis] = np.full_like(modes[base_axis], value)
+        tables = rule["_tables"](variance, factors)
+        return rule["_kernel"](query[:1], train, tables, modes[ligand_axis])[0]
+
+    constant = kernel(0.0)
+    slope = kernel(1.0) - constant
+    weights = np.zeros((8, 2))
+    np.add.at(weights, (train[:, 0] // 4) % 8, slope[:, None] * alpha)
+    return dict(similarity=modes[base_axis][bases], weights=weights * scale,
+                intercept=(constant @ alpha) * scale + center,
+                correction=float(correction if step == 2 else correction[pair]),
+                mix=0.72 if step == 2 else 0.65)
+
+
+def refit():
+    x, y, query, measured = dataset("suzuki")
+    levels = read("suzuki_levels")
+    fixed = ("OTf", "Boronic Ester", "P(Cy)3", "THF")
+    columns = [0, 1, 2, 4]
+    key = [levels[j].index(v) for j, v in zip(columns, fixed)]
+    ids = np.flatnonzero((query[:, columns] == key).all(axis=1))
+    by_base = {levels[3][query[i, 3]]: i for i in ids}
+    if len(ids) != 4 or set(by_base) != set(BASES):
+        raise ValueError("Expected four held-out bases for 1c–2b")
+    rows = [by_base[base] for base in BASES]
+    conditions = query[rows]
+    models, estimates = [], []
+    for step in STEPS:
+        rule = program("suzuki", version("suzuki", step))
+        state = rule["fit"](x, y)
+        models.append(base_model(rule, state, step, conditions))
+        estimates.append(rule["predict"](state, conditions))
+    arrays = {key: np.stack([m[key] for m in models]) for key in models[0]}
+    return arrays, np.column_stack(estimates), measured[rows]
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--save", action="store_true")
+    args = parser.parse_args()
+    arrays, reference, measured = refit()
+    if args.save:
+        np.savez_compressed(MODEL, **arrays)
+    scores = np.array([predict(base) for base in BASES])
+    np.testing.assert_allclose(scores, reference, rtol=0, atol=1e-8)
+    print("Base       Iteration 2   Iteration 4   Measured")
+    for base, (early, late), value in zip(BASES, scores, measured):
+        print(f"{base:&lt;9}{early:13.2f}{late:14.2f}{value:11.2f}")
+
+
+if __name__ == "__main__":
+    main()
+</pre></article>
 <article class="source" data-file="analysis/reactions.py" hidden><a href="analysis/reactions.py" download>Download reactions.py</a><pre>import argparse
 import csv
 import itertools
@@ -2568,13 +2732,28 @@ el("reset").onclick = () => {el("h").value=722; el("d").value=-179994; draw()}
 draw()
 const examples = [
   [el("cmd").textContent,el("expected").textContent],
+  ["python predict.py","Iteration 2 favours Et₃N. Iteration 4 favours CsF. The measured product UV peak area rises from 73.27% to 95.00%."],
   ["python xyz.py examples/benzene.xyz","Expected energy of −146524.071772 kcal/mol. The --forces option returns each atomic force."],
   ["python cpu.py examples/benzene.xyz","Median CPU and wall time per geometry in microseconds, measured over seven repeats."],
   ["python evaluate.py barrier --run 1","Expected test MAE of 1.72028204 kcal/mol for the first augmented HL program."]
 ]
+const areas = {"NaOH": [81.89, 82.21, 66.25], "CsF": [79.22, 88.73, 95.0], "Et3N": [85.71, 87.61, 73.27], "K3PO4": [75.44, 76.7, 77.59]}
+function compareBases(){
+  const base=el("base").value
+  el("cmd").textContent=examples[1][0]+(base ? " "+base : "")
+  el("expected").textContent=examples[1][1]
+  if(base){
+    const [early,late,observed]=areas[base].map(n=>n.toFixed(2)+"%")
+    el("expected").textContent="The predicted product UV peak area was "+early+" at iteration 2 and "+late+" at iteration 4. The measured area was "+observed+"."
+  }
+  el("copy").textContent="Copy"
+}
+el("base").addEventListener("change",compareBases)
 const tabs = document.querySelectorAll(".tabs button")
 tabs.forEach((button,i) => button.onclick = () => {
   tabs.forEach(b => b.setAttribute("aria-pressed",String(b===button)))
+  el("menupick").hidden = i!==1
+  if(i===1){compareBases();return}
   el("cmd").textContent = examples[i][0]
   el("expected").textContent = examples[i][1]
   el("copy").textContent = "Copy"
