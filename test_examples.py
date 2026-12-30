@@ -3,6 +3,7 @@ from evaluate import ROOT, dataset, loss, predict
 import numpy as np
 from xyz import read_xyz, energy, forces
 from force import EXAMPLE, directions, site
+from predict import BASES, predict as peak_area
 from analysis.benzene_energy import ring
 from analysis.geometry import geometry
 
@@ -41,6 +42,21 @@ class Benzene(unittest.TestCase):
         np.testing.assert_array_equal(left["pred"]["third"], -right["pred"]["third"])
         np.testing.assert_array_equal(left["disagree"], right["disagree"])
         np.testing.assert_array_equal(left["pred"]["third"], -np.sign(3 * left["f"] + left["dt"]))
+
+
+class Coupling(unittest.TestCase):
+    def test_predictions(self):
+        areas = {base: peak_area(base) for base in BASES}
+        np.testing.assert_allclose(areas["CsF"], [79.21866427, 88.72591694], rtol=0, atol=1e-7)
+        np.testing.assert_allclose(areas["Et3N"], [85.71439080, 87.61411117], rtol=0, atol=1e-7)
+        np.testing.assert_allclose(areas["NaOH"], [81.89197423, 82.21312398], rtol=0, atol=1e-7)
+        np.testing.assert_allclose(areas["K3PO4"], [75.44278918, 76.69604524], rtol=0, atol=1e-7)
+        best = [max(areas, key=lambda b: areas[b][i]) for i in range(2)]
+        self.assertEqual(best, ["Et3N", "CsF"])
+
+    def test_outside_menu(self):
+        with self.assertRaises(ValueError):
+            peak_area("NaCl")
 
 
 class Evaluation(unittest.TestCase):
