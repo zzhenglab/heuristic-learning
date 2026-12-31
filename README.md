@@ -73,4 +73,6 @@ Run `python analysis/chemistry.py barrier` to compare changes in the leaving gro
 Acknowledgements
 ----------------
 
-[Jiayi Weng](https://github.com/Trinkle23897)’s formulation of heuristic learning in [*Learning Beyond Gradients*](https://trinkle23897.github.io/learning-beyond-gradients/) provides the theoretical foundation for this work. Weng’s follow-up, [*Beating Neural Nets with Code*](https://trinkle23897.github.io/beating-neural-nets/), and the [accompanying code on GitHub](https://github.com/Trinkle23897/beating-neural-nets) inspired us to use prediction errors to guide an AI agent as it revises chemical rules.
+We thank [Jiayi Weng](https://github.com/Trinkle23897) for sharing the ideas behind heuristic learning in [*Learning Beyond Gradients*](https://trinkle23897.github.io/learning-beyond-gradients/). In this project, we developed and tested rules for nine chemical prediction tasks, using prediction errors to guide AI agents as they revised the rules.
+
+For an example outside chemistry, see the comparison of a heuristic classifier with AlexNet on ImageNet in [*Beating Neural Nets with Code*](https://trinkle23897.github.io/beating-neural-nets/) and the accompanying [code on GitHub](https://github.com/Trinkle23897/beating-neural-nets).
