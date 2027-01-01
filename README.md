@@ -1,7 +1,7 @@
 Heuristic learning in chemistry with AI agents
 ===============================================
 
-![Predicting the direction of a C–H force in benzene and choosing a base for Suzuki–Miyaura coupling](docs/cover.svg)
+![Benzene C–H force and the effect of thiol class on selectivity. For o-toluenethiol, the full program predicts the measured direction of change.](docs/cover.svg)
 
 An AI agent proposes a Python rule, receives its prediction error and revises the rule. For each of nine chemical problems, [programs](programs) contains the common starting rule and four selected programs each for HL and augmented HL. The selected programs run on a CPU.
 
